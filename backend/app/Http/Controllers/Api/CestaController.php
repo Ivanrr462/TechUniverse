@@ -91,11 +91,7 @@ class CestaController extends Controller
             return response()->json(['mensaje' => 'No autenticado'], 401);
         }
 
-        $cesta = $user->cesta()->with('productosIngresados')->first();
-
-        if (! $cesta) {
-            return response()->json(['mensaje' => 'Cesta no encontrada'], 404);
-        }
+        $cesta = $user->cesta()->with('productosIngresados')->first() ?? $user->cesta()->create();
 
         return new CestaResource($cesta);
     }

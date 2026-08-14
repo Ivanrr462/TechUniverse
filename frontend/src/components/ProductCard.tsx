@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Heart, Loader2, ShoppingBag } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import { useCartActions } from "@/hooks/useCart";
@@ -13,6 +13,7 @@ interface Props {
 }
 
 export function ProductCard({ product, wishlisted, index = 0 }: Props) {
+  const navigate = useNavigate();
   const { add: addCart } = useCartActions();
   const { add: addWish, remove: removeWish } = useWishlistActions();
   const isAuthenticated = Boolean(useAuthStore((s) => s.token));
@@ -20,6 +21,26 @@ export function ProductCard({ product, wishlisted, index = 0 }: Props) {
   const hasDiscount = product.descuento > 0;
   const outOfStock = product.stock <= 0;
   const wishPending = addWish.isPending || removeWish.isPending;
+
+  const requireAuth = () => {
+    navigate({ to: "/login" });
+  };
+
+  const handleAddCart = () => {
+    if (!isAuthenticated) {
+      requireAuth();
+      return;
+    }
+    addCart.mutate({ id: product.id });
+  };
+
+  const handleWishlist = () => {
+    if (!isAuthenticated) {
+      requireAuth();
+      return;
+    }
+    wishlisted ? removeWish.mutate(product.id) : addWish.mutate(product.id);
+  };
 
   return (
     <article
@@ -84,7 +105,7 @@ export function ProductCard({ product, wishlisted, index = 0 }: Props) {
           <button
             type="button"
             disabled={outOfStock || addCart.isPending}
-            onClick={() => addCart.mutate({ id: product.id })}
+            onClick={handleAddCart}
             className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {addCart.isPending ? (
@@ -92,21 +113,17 @@ export function ProductCard({ product, wishlisted, index = 0 }: Props) {
             ) : (
               <ShoppingBag className="size-4" />
             )}
-            Añadir
+            {isAuthenticated ? "Añadir" : "Inicia sesión"}
           </button>
-          {isAuthenticated && (
-            <button
-              type="button"
-              aria-label={wishlisted ? "Quitar de la wishlist" : "Añadir a la wishlist"}
-              disabled={wishPending}
-              onClick={() =>
-                wishlisted ? removeWish.mutate(product.id) : addWish.mutate(product.id)
-              }
-              className="inline-flex size-10 items-center justify-center rounded-lg border border-border transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
-            >
-              <Heart className={`size-4 ${wishlisted ? "fill-accent text-accent" : ""}`} />
-            </button>
-          )}
+          <button
+            type="button"
+            aria-label={wishlisted ? "Quitar de la wishlist" : "Añadir a la wishlist"}
+            disabled={wishPending}
+            onClick={handleWishlist}
+            className="inline-flex size-10 items-center justify-center rounded-lg border border-border transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
+          >
+            <Heart className={`size-4 ${wishlisted ? "fill-accent text-accent" : ""}`} />
+          </button>
         </div>
       </div>
     </article>

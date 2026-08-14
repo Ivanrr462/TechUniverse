@@ -121,7 +121,9 @@ class ProductoController extends Controller
             $query->orderBy($column, $direction);
         }
 
-        return ProductoResource::collection($query->paginate(12));
+        $perPage = min((int) $request->query('per_page', 12), 100);
+
+        return ProductoResource::collection($query->paginate($perPage));
     }
 
     /**

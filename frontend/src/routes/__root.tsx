@@ -3,10 +3,12 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
+  useNavigate,
   useRouter,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { Toaster } from "sonner";
+import { toast, Toaster } from "sonner";
+import { useAuthStore } from "@/store/auth.store";
 
 function NotFoundComponent() {
   return (
@@ -96,6 +98,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootComponent() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleUnauthenticated = () => {
+      useAuthStore.getState().clear();
+      toast.error("Tu sesión ha expirado. Inicia sesión de nuevo.");
+      navigate({ to: "/login" });
+    };
+    window.addEventListener("techuniverse:unauthenticated", handleUnauthenticated);
+    return () => window.removeEventListener("techuniverse:unauthenticated", handleUnauthenticated);
+  }, [navigate]);
+
   return (
     <>
       <Outlet />

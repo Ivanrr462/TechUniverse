@@ -2,8 +2,8 @@ import { api } from "@/lib/api";
 import type { Cart } from "@/types";
 
 export async function fetchCart(): Promise<Cart> {
-  const { data } = await api.get<Cart>("/cesta");
-  return data;
+  const { data } = await api.get<{ data: Cart }>("/cesta");
+  return data.data;
 }
 
 export async function addToCart(producto_id: number, cantidad = 1): Promise<void> {

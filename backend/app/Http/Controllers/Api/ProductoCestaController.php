@@ -92,7 +92,7 @@ class ProductoCestaController extends Controller
         $cesta = $user->cesta;
 
         if (! $cesta) {
-            return response()->json(['error' => 'Cesta no encontrada'], 404);
+            $cesta = $user->cesta()->create();
         }
 
         $producto = Producto::find($request->producto_id);
@@ -189,7 +189,7 @@ class ProductoCestaController extends Controller
         $cesta = $user->cesta;
 
         if (! $cesta) {
-            return response()->json(['error' => 'Cesta no encontrada'], 404);
+            $cesta = $user->cesta()->create();
         }
 
         $productoEnCesta = ProductoCesta::where('cesta_id', $cesta->id)
@@ -265,7 +265,7 @@ class ProductoCestaController extends Controller
         $cesta = $user->cesta;
 
         if (! $cesta) {
-            return response()->json(['error' => 'Cesta no encontrada'], 404);
+            $cesta = $user->cesta()->create();
         }
 
         $productoEnCesta = ProductoCesta::where('cesta_id', $cesta->id)

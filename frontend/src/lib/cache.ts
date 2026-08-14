@@ -1,38 +1,82 @@
-const CACHE_PREFIX = "techuniverse_cache_"
+const DB_NAME = "techuniverse-cache";
+const STORE = "entries";
 
 interface CacheEntry<T> {
-  data: T
-  timestamp: number
+  data: T;
+  timestamp: number;
 }
 
-export function getCache<T>(key: string, ttlMs: number): T | null {
-  if (typeof window === "undefined") return null
-  try {
-    const raw = localStorage.getItem(CACHE_PREFIX + key)
-    if (!raw) return null
-    const entry: CacheEntry<T> = JSON.parse(raw)
-    if (Date.now() - entry.timestamp > ttlMs) {
-      localStorage.removeItem(CACHE_PREFIX + key)
-      return null
+let dbPromise: Promise<IDBDatabase> | null = null;
+const memoryCache = new Map<string, CacheEntry<unknown>>();
+
+function openDb(): Promise<IDBDatabase> {
+  if (dbPromise) return dbPromise;
+
+  dbPromise = new Promise((resolve, reject) => {
+    if (typeof window === "undefined" || !("indexedDB" in window)) {
+      reject(new Error("IndexedDB no disponible"));
+      return;
     }
-    return entry.data
-  } catch {
-    return null
-  }
+    const req = window.indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(STORE)) {
+        req.result.createObjectStore(STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error ?? new Error("No se pudo abrir IndexedDB"));
+  });
+
+  return dbPromise;
 }
 
-export function setCache<T>(key: string, data: T): void {
-  if (typeof window === "undefined") return
+async function idbRequest<T>(op: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  const db = await openDb();
+  return new Promise<T>((resolve, reject) => {
+    const tx = db.transaction(STORE, "readwrite");
+    const req = op(tx.objectStore(STORE));
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error ?? new Error("Operación de caché fallida"));
+  });
+}
+
+export async function getCache<T>(key: string, ttlMs: number): Promise<T | null> {
   try {
-    const entry: CacheEntry<T> = { data, timestamp: Date.now() }
-    localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(entry))
+    const entry = await idbRequest(
+      (store) => store.get(key) as IDBRequest<CacheEntry<T> | undefined>,
+    );
+    if (!entry) return null;
+    if (Date.now() - entry.timestamp > ttlMs) {
+      await setCache(key, null);
+      return null;
+    }
+    return entry.data;
   } catch {
-    // localStorage lleno o deshabilitado
+    const entry = memoryCache.get(key) as CacheEntry<T> | undefined;
+    if (!entry) return null;
+    if (Date.now() - entry.timestamp > ttlMs) {
+      memoryCache.delete(key);
+      return null;
+    }
+    return entry.data;
   }
 }
 
-export function clearCache(): void {
-  if (typeof window === "undefined") return
-  const keys = Object.keys(localStorage).filter((k) => k.startsWith(CACHE_PREFIX))
-  keys.forEach((k) => localStorage.removeItem(k))
+export async function setCache<T>(key: string, data: T): Promise<void> {
+  const entry: CacheEntry<T> = { data, timestamp: Date.now() };
+  memoryCache.set(key, entry as CacheEntry<unknown>);
+  try {
+    await idbRequest((store) => store.put(entry, key));
+  } catch {
+    // IndexedDB no disponible: queda la copia en memoria
+  }
+}
+
+export async function clearCache(): Promise<void> {
+  memoryCache.clear();
+  try {
+    await idbRequest((store) => store.clear());
+  } catch {
+    // sin efecto
+  }
 }

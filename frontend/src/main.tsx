@@ -25,13 +25,10 @@ const router = createRouter({
 });
 
 const rootElement = document.getElementById("root")!;
-if (!rootElement.querySelector(".router-initialized")) {
-  rootElement.classList.add("router-initialized");
-  ReactDOM.createRoot(rootElement).render(
-    <React.StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    </React.StrictMode>,
-  );
-}
+ReactDOM.createRoot(rootElement).render(
+  <React.StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  </React.StrictMode>,
+);
