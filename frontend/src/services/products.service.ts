@@ -3,7 +3,8 @@ import { getCache, setCache } from "@/lib/cache";
 import type { Paginated, Producto } from "@/types";
 
 const CACHE_KEY_PRODUCTOS = "productos";
-const CACHE_KEY_PRODUCTO = (id: number | string) => `producto_${id}`;
+// v2: invalida las entradas antiguas que guardaban la respuesta sin desenvolver
+const CACHE_KEY_PRODUCTO = (id: number | string) => `producto_v2_${id}`;
 const TTL_PRODUCTOS = 30 * 60 * 1000;
 const TTL_PRODUCTO = 60 * 60 * 1000;
 
@@ -41,7 +42,8 @@ export async function fetchProduct(id: number | string): Promise<Producto> {
   const cached = await getCache<Producto>(cacheKey, TTL_PRODUCTO);
   if (cached) return cached;
 
-  const { data } = await api.get<Producto>(`/productos/${id}`);
-  await setCache(cacheKey, data);
-  return data;
+  const { data } = await api.get<{ data?: Producto }>(`/productos/${id}`);
+  const producto = data.data ?? (data as unknown as Producto);
+  await setCache(cacheKey, producto);
+  return producto;
 }
