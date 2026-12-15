@@ -101,7 +101,7 @@ export function Navbar() {
       <div className="bg-surface text-ink">
         <p className="wrap flex h-9 items-center justify-center text-center text-[0.8125rem]">
           <Link to="/ayuda" hash="garantia" className="truncate hover:underline">
-            Garantía oficial de 2 años<span className="max-sm:hidden"> · Descuentos ya aplicados al precio</span>
+            Garantía oficial de 2 años en toda la tienda
           </Link>
         </p>
       </div>

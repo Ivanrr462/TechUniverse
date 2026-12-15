@@ -75,7 +75,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
-      { title: "TechUniverse: tecnología con la ficha técnica a la vista" },
+      { title: "TechUniverse: tienda de tecnología" },
       {
         name: "description",
         content:

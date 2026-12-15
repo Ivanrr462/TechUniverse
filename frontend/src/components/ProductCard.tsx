@@ -84,10 +84,10 @@ export function ProductCard({ product, wishlisted, compact = false, sizes, eager
           sizes={sizes}
           eager={eager}
           pad={pad}
-          className="transition-transform duration-[600ms] ease-ui [@media(hover:hover)]:group-hover:scale-[1.03]"
+          className="[@media(hover:hover)]:group-hover:scale-[1.02]"
         />
         {hasDiscount && !outOfStock && (
-          <span className="absolute left-4 top-4 rounded-pill bg-highlight px-2.5 py-0.5 text-label font-semibold text-highlight-ink num">−{product.descuento} %</span>
+          <span className="tag-off absolute left-4 top-4 rounded-pill bg-highlight px-2.5 py-0.5 text-label font-semibold text-highlight-ink num">−{product.descuento} %</span>
         )}
         {outOfStock && <span className="absolute left-4 top-4 text-label font-medium text-muted">Agotado</span>}
       </div>

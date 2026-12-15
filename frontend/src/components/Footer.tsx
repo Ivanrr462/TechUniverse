@@ -16,8 +16,8 @@ export function Footer() {
               <Logo />
             </Link>
             <p className="mt-4 max-w-[36ch] text-muted">
-              Smartphones, portátiles, audio, televisores y cámaras con los descuentos ya
-              aplicados y garantía oficial de 2 años.
+              Smartphones, portátiles, audio, televisores y cámaras de las marcas que ya
+              conoces, con garantía oficial de 2 años.
             </p>
           </div>
           <div>

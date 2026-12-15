@@ -438,7 +438,7 @@
   margin-bottom: -0.1em;
   > span {
     display: inline-block;
-    animation: word-rise 900ms var(--ease-out-strong) both;
+    animation: word-rise 700ms var(--ease-out-strong) both;
     animation-delay: var(--d, 0ms);
   }
 }
@@ -447,6 +447,11 @@
   from {
     transform: translateY(108%);
   }
+}
+
+/* Píldoras de descuento: nunca se parten */
+.tag-off {
+  white-space: nowrap;
 }
 
 /* Lo que acompaña al titular: llega cuando la última palabra va por la mitad */
@@ -459,7 +464,7 @@
 .product-img {
   transition:
     opacity 400ms ease-out,
-    transform 600ms var(--ease-out-strong);
+    transform 300ms cubic-bezier(0, 0, 0.5, 1);
   &[data-loaded="false"] {
     opacity: 0;
   }
@@ -481,13 +486,16 @@
   }
 }
 
-/* Fila de productos (como Nothing): al pasar por una tarjeta, las demás se apagan un poco */
+/* Fila de productos (como Nothing): al pasar por una tarjeta pequeña, las otras pequeñas bajan un
+   poco el tono. La protagonista nunca se apaga. Al volver hay un pequeño retraso, así cruzar el hueco
+   entre dos tarjetas no hace parpadear la fila. */
 @media (hover: hover) and (pointer: fine) {
   .rail > li {
-    transition: opacity 500ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: opacity 260ms var(--ease-out-strong) 90ms;
   }
-  .rail:has(> li:hover) > li:not(:hover) {
-    opacity: 0.55;
+  .rail:has(> li:hover) > li:not(:hover, :first-child) {
+    opacity: 0.72;
+    transition-delay: 0ms;
   }
 }
 

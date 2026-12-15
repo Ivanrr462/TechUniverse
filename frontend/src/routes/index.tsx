@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useCallback,
   useEffect,
   useMemo,
@@ -92,8 +93,9 @@ function Home() {
           <QuickLinks available={loading ? null : new Set(shelves.map((s) => s.categoria))} />
 
           {loading
-            ? SHELVES.slice(0, 3).map((s) => <ShelfSkeleton key={s.categoria} title={s.title} />)
+            ? SHELVES.slice(0, 2).map((s) => <ShelfSkeleton key={s.categoria} title={s.title} />)
             : shelves.map((s, i) => (
+                <Fragment key={s.categoria}>
                 <Shelf
                   key={s.categoria}
                   id={`seccion-${s.categoria}`}
@@ -107,9 +109,11 @@ function Home() {
                     </li>
                   ))}
                 </Shelf>
+                {i === Math.min(2, shelves.length - 1) && deals.count > 0 && (
+                  <DealsBand count={deals.count} max={deals.max} />
+                )}
+                </Fragment>
               ))}
-
-          {!loading && deals.count > 0 && <DealsBand count={deals.count} max={deals.max} />}
         </>
       )}
     </Layout>
@@ -129,7 +133,7 @@ function MaskedWords({ text, start = 0 }: { text: string; start?: number }) {
         {words.map((w, i) => (
           <span key={i}>
             <span className="word-mask">
-              <span style={{ "--d": `${120 + (start + i) * 45}ms` } as CSSProperties}>{w}</span>
+              <span style={{ "--d": `${100 + (start + i) * 30}ms` } as CSSProperties}>{w}</span>
             </span>
             {i < words.length - 1 ? " " : ""}
           </span>
@@ -178,7 +182,7 @@ function StoreHeader({
             </div>
           ) : (
             <p className="max-w-[30ch] text-muted">
-              {loading ? "Cargando el catálogo…" : `${total} productos de las marcas que ya conoces, con el descuento aplicado y 2 años de garantía oficial.`}
+              {loading ? "Cargando el catálogo…" : "Productos de las marcas que ya conoces. El precio que ves es el que pagas, con 2 años de garantía oficial."}
             </p>
           )}
         </div>
@@ -209,16 +213,16 @@ function QuickLinks({ available }: { available: Set<string> | null }) {
       />
     </span>
   );
-  const label = (text: string) => <span className="mt-2 text-sm font-medium leading-tight text-ink">{text}</span>;
+  const label = (text: string) => <span className="mt-2 text-xs font-medium leading-tight text-ink sm:text-sm">{text}</span>;
   const shelves = available ? SHELVES.filter((s) => available.has(s.categoria)) : SHELVES;
 
   return (
     <nav aria-label="Secciones de la tienda" className="mt-10 md:mt-14">
-      <ul className="wrap flex snap-x gap-1 overflow-x-auto pb-2 [scroll-padding-inline:var(--gut)] [scrollbar-width:none] lg:justify-between">
+      <ul className="wrap grid grid-cols-4 gap-x-1 max-[359px]:grid-cols-3 gap-y-4 sm:flex sm:snap-x sm:overflow-x-auto sm:py-1 sm:pb-2 sm:[scroll-padding-inline:var(--gut)] sm:[scrollbar-width:none] lg:justify-between">
         {shelves.map((s, i) => (
           <li
             key={s.categoria}
-            className="stagger-in w-28 shrink-0 snap-start"
+            className="stagger-in min-w-0 sm:w-28 sm:shrink-0 sm:snap-start"
             style={{ "--stagger": `${220 + i * 45}ms` } as CSSProperties}
           >
             <a href={`#seccion-${s.categoria}`} onClick={(e) => go(e, s.categoria)} className={item}>
@@ -268,7 +272,7 @@ function Shelf({ id, title, link, children }: { id: string; title: string; link:
       aria-labelledby={titleId}
       className="scroll-mt-[var(--nav)] border-t border-line py-14 outline-none first-of-type:border-t-0 md:py-20"
     >
-      <div className="wrap flex items-end justify-between gap-6">
+      <div className="wrap flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <h2 id={titleId} className="text-h1">
           {title}
         </h2>
@@ -316,52 +320,69 @@ function Shelf({ id, title, link, children }: { id: string; title: string; link:
 /** El protagonista de la sección: tarjeta grande con foto oficial, su ficha resumida y una acción. */
 function Lead({ product, eager }: { product: Producto; eager?: boolean }) {
   const hasDiscount = product.descuento > 0;
-  const spec = specLine(product);
+  const spec = specLine(product) ?? firstSentence(product.descripcion);
   return (
     <li className="w-[min(84vw,600px)] shrink-0 snap-start md:w-[calc(60%-10px)] lg:w-[calc(50%-10px)]">
-      <article className="lift group relative flex h-full min-h-[420px] flex-col overflow-hidden rounded-frame bg-card p-6 ring-1 ring-line md:min-h-[500px] md:p-9">
-        <h3 className="text-h2 font-medium">{product.nombre}</h3>
-        {spec && <p className="mt-1 line-clamp-1 text-sm text-muted">{spec}</p>}
-        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 num">
-          <span className="text-lg">{formatPrice(product.precioDescuento)}</span>
-          {hasDiscount && (
-            <>
-              <span className="text-muted line-through">{formatPrice(product.precio)}</span>
-              <span className="rounded-pill bg-highlight px-2.5 py-0.5 text-label font-semibold text-highlight-ink">
-                −{product.descuento} %
-              </span>
-            </>
-          )}
-        </p>
-        <div className="relative z-10 mt-5">
-          <Link to="/productos/$id" params={{ id: String(product.id) }} className={buttonClass("primary", "md")}>
-            Ver producto
-          </Link>
+      <article className="lift group relative flex h-full min-h-[440px] flex-col overflow-hidden rounded-frame bg-card ring-1 ring-line md:min-h-[540px]">
+        <div className="p-6 pb-0 md:p-9 md:pb-0">
+          <h3 className="text-h2 font-medium">
+            <Link
+              to="/productos/$id"
+              params={{ id: String(product.id) }}
+              className="rounded-control after:absolute after:inset-0 after:z-[1] after:content-['']"
+            >
+              {product.nombre}
+            </Link>
+          </h3>
+          {spec && <p className="mt-1 line-clamp-1 text-sm text-muted">{spec}</p>}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 num">
+              <span className="text-lg">{formatPrice(product.precioDescuento)}</span>
+              {hasDiscount && (
+                <>
+                  <span className="text-muted line-through">{formatPrice(product.precio)}</span>
+                  <span className="tag-off rounded-pill bg-highlight px-2.5 py-0.5 text-label font-semibold text-highlight-ink">
+                    −{product.descuento}{"\u00a0"}%
+                  </span>
+                </>
+              )}
+            </p>
+            <Link
+              to="/productos/$id"
+              params={{ id: String(product.id) }}
+              aria-label={`Ver ${product.nombre}`}
+              className={`${buttonClass("primary", "md")} relative z-10`}
+            >
+              Ver producto
+            </Link>
+          </div>
         </div>
-        <Link
-          to="/productos/$id"
-          params={{ id: String(product.id) }}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="relative mt-6 block min-h-[200px] flex-1"
-        >
+        <div className="relative mt-2 min-h-[240px] flex-1">
           <ProductImage
             product={product}
-            sizes="(min-width: 768px) 540px, 80vw"
-            pad="p-[2%]"
+            sizes="(min-width: 1024px) 620px, (min-width: 768px) 560px, 84vw"
+            pad="p-[3%_8%_7%]"
             eager={eager}
-            className="transition-transform duration-[600ms] ease-ui [@media(hover:hover)]:group-hover:scale-[1.03]"
+            className="[@media(hover:hover)]:group-hover:scale-[1.02]"
           />
-        </Link>
+        </div>
       </article>
     </li>
   );
 }
 
+/** Primera frase de la descripción, para las fichas sin especificaciones. */
+function firstSentence(text?: string) {
+  const t = text?.trim();
+  if (!t) return null;
+  const cut = t.split(/(?<=[.!?])\s/)[0];
+  return cut.replace(/\.$/, "");
+}
+
 /** Cierre de la página: las ofertas, sin repetir productos ya mostrados en las secciones. */
 function DealsBand({ count, max }: { count: number; max: number }) {
   return (
-    <section aria-labelledby="ofertas-titulo" className="border-t border-line py-14 md:py-20">
+    <section aria-labelledby="ofertas-titulo" className="py-2 md:py-4">
       <div className="wrap">
         <div className="flex flex-col gap-6 rounded-frame bg-inv-bg p-7 text-inv-ink md:flex-row md:items-end md:justify-between md:p-12">
           <div>
@@ -370,7 +391,7 @@ function DealsBand({ count, max }: { count: number; max: number }) {
             </h2>
             <p className="mt-3 max-w-[36ch] text-inv-muted">
               {count === 1 ? "1 producto rebajado" : `${count} productos rebajados`}, hasta un{" "}
-              <span className="rounded-pill bg-highlight px-2 py-0.5 font-semibold text-highlight-ink num">−{max} %</span>.
+              <span className="tag-off rounded-pill bg-highlight px-2 py-0.5 font-semibold text-highlight-ink num">−{max}{"\u00a0"}%</span>.
               El descuento ya está aplicado en el precio.
             </p>
           </div>
@@ -389,9 +410,9 @@ function ShelfSkeleton({ title }: { title: string }) {
       <div className="wrap">
         <p className="text-h1 text-line-strong">{title}</p>
         <div className="mt-8 flex gap-5 overflow-hidden">
-          <div className="h-[420px] w-[min(84vw,600px)] shrink-0 animate-pulse rounded-frame bg-surface md:h-[500px]" />
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-[420px] w-[280px] shrink-0 animate-pulse rounded-frame bg-surface md:h-[500px]" />
+          <div className="h-[440px] w-[min(84vw,600px)] shrink-0 animate-pulse rounded-frame bg-surface md:h-[540px] md:w-[calc(60%-10px)] lg:w-[calc(50%-10px)]" />
+          {[0, 1].map((i) => (
+            <div key={i} className={`h-[440px] animate-pulse rounded-frame bg-surface md:h-[540px] ${RAIL_ITEM}`} />
           ))}
         </div>
       </div>
