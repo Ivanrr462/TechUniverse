@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { ArrowRight, Heart, LogOut, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
@@ -139,7 +139,7 @@ export function Navbar() {
               }}
               className={iconButtonClass("max-[359px]:hidden")}
             >
-              {searchOpen ? <X strokeWidth={1.5} /> : <Search strokeWidth={1.5} />}
+              <IconSwap on={searchOpen} off={<Search strokeWidth={1.5} />} onIcon={<X strokeWidth={1.5} />} />
             </button>
             {isAuthenticated && (
               <Link to="/wishlist" aria-label="Favoritos" className={iconButtonClass("hidden sm:inline-grid")}>
@@ -154,8 +154,9 @@ export function Navbar() {
               <ShoppingBag strokeWidth={1.5} />
               {count > 0 && (
                 <span
+                  key={count}
                   aria-hidden="true"
-                  className="absolute right-0.5 top-0.5 min-w-5 rounded-full bg-ink px-1 text-center font-mono text-label leading-5 text-bg num"
+                  className="badge-pop absolute right-0.5 top-0.5 min-w-5 rounded-full bg-ink px-1 text-center font-mono text-label leading-5 text-bg num"
                 >
                   {count}
                 </span>
@@ -192,7 +193,7 @@ export function Navbar() {
               }}
               className={iconButtonClass("lg:hidden")}
             >
-              {open ? <X strokeWidth={1.5} /> : <Menu strokeWidth={1.5} />}
+              <IconSwap on={open} off={<Menu strokeWidth={1.5} />} onIcon={<X strokeWidth={1.5} />} />
             </button>
           </div>
         </div>
@@ -301,5 +302,15 @@ export function Navbar() {
         </div>
       )}
     </>
+  );
+}
+
+/** Dos iconos superpuestos: el activo se ve, el otro se funde con escala y giro. */
+function IconSwap({ on, off, onIcon }: { on: boolean; off: ReactNode; onIcon: ReactNode }) {
+  return (
+    <span className="icon-swap" aria-hidden="true">
+      <span data-hidden={on}>{off}</span>
+      <span data-hidden={!on}>{onIcon}</span>
+    </span>
   );
 }

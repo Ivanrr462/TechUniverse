@@ -6,7 +6,7 @@ export type ButtonSize = "md" | "lg";
 const base =
   "inline-flex items-center justify-center gap-2 rounded-pill border font-medium whitespace-nowrap select-none " +
   "transition-[background-color,border-color,color,transform] duration-150 ease-ui " +
-  "active:translate-y-px active:scale-[0.985] active:duration-75 " +
+  "active:scale-[0.97] active:duration-100 " +
   "disabled:pointer-events-none disabled:border-transparent disabled:bg-surface disabled:text-muted " +
   "[&_svg]:size-5 [&_svg]:shrink-0";
 
@@ -47,7 +47,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 export function iconButtonClass(extra = "") {
   return (
     "relative inline-grid size-11 shrink-0 place-items-center rounded-pill text-ink " +
-    "transition-[background-color,color] duration-150 ease-ui hover:bg-surface " +
+    "press [@media(hover:hover)]:hover:bg-surface " +
     "disabled:pointer-events-none disabled:text-muted [&_svg]:size-5 " +
     extra
   ).trim();

@@ -1,4 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
 import { Layout } from "@/components/Layout";
@@ -29,7 +40,36 @@ const SHELVES: { categoria: string; title: string; ids: number[]; pad?: string }
   { categoria: "Accesorios", title: "Accesorios", ids: [210, 221, 214, 215, 216, 220, 218], pad: "p-[10%]" },
 ];
 
-const RAIL_ITEM = "w-[min(66vw,280px)] shrink-0 snap-start";
+/** En escritorio la fila encaja exacta en el ancho de la página: protagonista + 2 (lg) o + 1 (md). */
+const RAIL_ITEM = "w-[min(66vw,280px)] shrink-0 snap-start md:w-[calc(40%-10px)] lg:w-[calc(25%-15px)]";
+
+/** Retraso de entrada de cada elemento de una fila: cada vez menor, para que no se arrastre. */
+const REVEAL_DELAYS = [80, 150, 205, 245, 275, 300, 320];
+const revealDelay = (i: number) =>
+  ({ "--reveal-delay": `${REVEAL_DELAYS[Math.min(i, REVEAL_DELAYS.length - 1)]}ms` }) as CSSProperties;
+
+/**
+ * Aparición al entrar en pantalla, una sola vez. La sección solo se oculta si aún no se ve al
+ * montarse, así que lo que ya está a la vista nunca parpadea.
+ */
+function useReveal(ref: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
+    el.dataset.reveal = "pending";
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        el.dataset.reveal = "shown";
+        io.disconnect();
+      },
+      { rootMargin: "0px 0px -12% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+}
 
 const DESCRIPTION =
   "Smartphones, portátiles, tablets, audio, televisores, cámaras y consolas con el precio final a la vista y garantía oficial de 2 años.";
@@ -91,8 +131,8 @@ function Home() {
                   link={{ label: `Ver ${s.title.toLowerCase()}`, categoria: s.categoria }}
                 >
                   <Lead product={s.products[0]} eager={i === 0} />
-                  {s.products.slice(1).map((p) => (
-                    <li key={p.id} className={RAIL_ITEM}>
+                  {s.products.slice(1).map((p, j) => (
+                    <li key={p.id} className={`${RAIL_ITEM} reveal-item`} style={revealDelay(j + 1)}>
                       <ProductCard product={p} compact fill pad={s.pad} sizes="280px" wishlisted={wishIds.has(p.id)} />
                     </li>
                   ))}
@@ -179,8 +219,12 @@ function QuickLinks({ available }: { available: Set<string> | null }) {
   return (
     <nav aria-label="Secciones de la tienda" className="mt-10 md:mt-14">
       <ul className="wrap flex snap-x gap-1 overflow-x-auto pb-2 [scroll-padding-inline:var(--gut)] [scrollbar-width:none] lg:justify-between">
-        {shelves.map((s) => (
-          <li key={s.categoria} className="w-28 shrink-0 snap-start">
+        {shelves.map((s, i) => (
+          <li
+            key={s.categoria}
+            className="stagger-in w-28 shrink-0 snap-start"
+            style={{ "--stagger": `${220 + i * 45}ms` } as CSSProperties}
+          >
             <a href={`#seccion-${s.categoria}`} onClick={(e) => go(e, s.categoria)} className={item}>
               {thumb(s.ids[0])}
               {label(s.title)}
@@ -195,7 +239,7 @@ function QuickLinks({ available }: { available: Set<string> | null }) {
 type ShelfLink = { label: string; categoria: string };
 
 const ARROW =
-  "inline-grid size-11 place-items-center rounded-pill bg-surface text-ink transition-[background-color,color,opacity] duration-150 ease-ui enabled:hover:bg-ink enabled:hover:text-card disabled:opacity-35 [&_svg]:size-5";
+  "press inline-grid size-11 place-items-center rounded-pill bg-surface text-ink [@media(hover:hover)]:enabled:hover:bg-ink [@media(hover:hover)]:enabled:hover:text-card disabled:opacity-35 [&_svg]:size-5";
 
 function Shelf({ id, title, link, children }: { id: string; title: string; link: ShelfLink; children: ReactNode }) {
   const rail = useRef<HTMLUListElement>(null);
@@ -217,18 +261,21 @@ function Shelf({ id, title, link, children }: { id: string; title: string; link:
     const el = rail.current;
     if (!el) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: reduce ? "auto" : "smooth" });
+    el.scrollBy({ left: dir * el.clientWidth, behavior: reduce ? "auto" : "smooth" });
   };
   const titleId = `${id}-titulo`;
+  const sectionRef = useRef<HTMLElement>(null);
+  useReveal(sectionRef);
 
   return (
     <section
+      ref={sectionRef}
       id={id}
       tabIndex={-1}
       aria-labelledby={titleId}
       className="scroll-mt-[var(--nav)] border-t border-line py-14 outline-none first-of-type:border-t-0 md:py-20"
     >
-      <div className="wrap flex items-end justify-between gap-6">
+      <div className="reveal-item wrap flex items-end justify-between gap-6">
         <h2 id={titleId} className="text-h1">
           {title}
         </h2>
@@ -258,13 +305,17 @@ function Shelf({ id, title, link, children }: { id: string; title: string; link:
           </div>
         </div>
       </div>
-      <ul
-        ref={rail}
-        onScroll={measure}
-        className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[var(--rail)] pb-4 [scroll-padding-inline:var(--rail)] [scrollbar-width:none] [--rail:max(var(--gut),calc((100%-1280px)/2))] md:gap-5"
-      >
-        {children}
-      </ul>
+      {/* En móvil la fila sangra hasta el borde para invitar a deslizar; desde md queda dentro de
+          los mismos márgenes que el resto de la página. */}
+      <div className="wrap">
+        <ul
+          ref={rail}
+          onScroll={measure}
+          className="-mx-[var(--gut)] mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[var(--gut)] pb-4 [scroll-padding-inline:var(--gut)] [scrollbar-width:none] md:mx-0 md:gap-5 md:px-0 md:[scroll-padding-inline:0]"
+        >
+          {children}
+        </ul>
+      </div>
     </section>
   );
 }
@@ -274,7 +325,10 @@ function Lead({ product, eager }: { product: Producto; eager?: boolean }) {
   const hasDiscount = product.descuento > 0;
   const spec = specLine(product);
   return (
-    <li className="w-[min(84vw,600px)] shrink-0 snap-start">
+    <li
+      className="reveal-item w-[min(84vw,600px)] shrink-0 snap-start md:w-[calc(60%-10px)] lg:w-[calc(50%-10px)]"
+      style={revealDelay(0)}
+    >
       <article className="group relative flex h-full min-h-[420px] flex-col overflow-hidden rounded-frame bg-card p-6 ring-1 ring-line md:min-h-[500px] md:p-9">
         <h3 className="text-h2 font-medium">{product.nombre}</h3>
         {spec && <p className="mt-1 line-clamp-1 text-sm text-muted">{spec}</p>}
@@ -316,10 +370,12 @@ function Lead({ product, eager }: { product: Producto; eager?: boolean }) {
 
 /** Cierre de la página: las ofertas, sin repetir productos ya mostrados en las secciones. */
 function DealsBand({ count, max }: { count: number; max: number }) {
+  const ref = useRef<HTMLElement>(null);
+  useReveal(ref);
   return (
-    <section aria-labelledby="ofertas-titulo" className="border-t border-line py-14 md:py-20">
+    <section ref={ref} aria-labelledby="ofertas-titulo" className="border-t border-line py-14 md:py-20">
       <div className="wrap">
-        <div className="flex flex-col gap-6 rounded-frame bg-inv-bg p-7 text-inv-ink md:flex-row md:items-end md:justify-between md:p-12">
+        <div className="reveal-item flex flex-col gap-6 rounded-frame bg-inv-bg p-7 text-inv-ink md:flex-row md:items-end md:justify-between md:p-12">
           <div>
             <h2 id="ofertas-titulo" className="text-h1">
               Ofertas

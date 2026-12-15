@@ -70,7 +70,7 @@ export function ProductCard({ product, wishlisted, compact = false, sizes, eager
   };
 
   const iconBtn =
-    "relative z-10 inline-grid size-11 shrink-0 place-items-center rounded-pill transition-[background-color,color,opacity] duration-150 ease-ui disabled:pointer-events-none [&_svg]:size-[18px]";
+    "press relative z-10 inline-grid size-11 shrink-0 place-items-center rounded-pill disabled:pointer-events-none [&_svg]:size-[18px]";
 
   return (
     <article className={`group relative flex flex-col ${fill ? "h-full" : ""}`}>

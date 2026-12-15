@@ -125,6 +125,9 @@
   /* Movimiento */
   --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Curvas fuertes (Emil Kowalski): salida rápida para respuesta, in-out para movimiento */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 :root {
@@ -307,6 +310,74 @@
 /* Entrada del hero de la home: una vez, al cargar */
 @utility enter {
   animation: rise 700ms var(--ease-enter) both;
+}
+
+/* Pulsación: respuesta inmediata al apretar (100-160 ms), siempre con transform */
+@utility press {
+  transition-property: transform, background-color, color, opacity, border-color;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out-strong);
+  &:active:not(:disabled) {
+    transform: scale(0.94);
+    transition-duration: 90ms;
+  }
+}
+
+/* Cambio de icono (lupa ↔ cerrar, menú ↔ cerrar): fundido con escala y un poco de desenfoque
+   para que se lea como un solo icono que se transforma, no como dos que se cruzan. */
+.icon-swap {
+  display: grid;
+  > * {
+    grid-area: 1 / 1;
+    transition:
+      opacity 180ms var(--ease-out-strong),
+      transform 220ms var(--ease-out-strong),
+      filter 180ms var(--ease-out-strong);
+  }
+  > [data-hidden="true"] {
+    opacity: 0;
+    transform: scale(0.6) rotate(-45deg);
+    filter: blur(2px);
+  }
+}
+
+/* Contador de la cesta: aparece con un pequeño salto cuando cambia */
+@utility badge-pop {
+  animation: badge-pop 320ms var(--ease-out-strong) both;
+}
+
+@keyframes badge-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Aparición al hacer scroll (home): una vez por sección, escalonada dentro de ella.
+   Sin JS el contenido se ve: solo se oculta cuando el script marca la sección como pendiente. */
+[data-reveal="pending"] .reveal-item {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+[data-reveal] .reveal-item {
+  transition:
+    opacity 500ms var(--ease-out-strong),
+    transform 700ms var(--ease-out-strong);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* Accesos rápidos: entrada escalonada tras el titular, solo al cargar */
+@utility stagger-in {
+  animation: rise 520ms var(--ease-out-strong) both;
+  animation-delay: var(--stagger, 0ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
