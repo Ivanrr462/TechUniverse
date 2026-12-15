@@ -1,94 +1,85 @@
 import { QueryClient } from "@tanstack/react-query";
 import {
+  HeadContent,
   Outlet,
   Link,
   createRootRouteWithContext,
   useNavigate,
   useRouter,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect } from "react";
 import { toast, Toaster } from "sonner";
+import { Layout } from "@/components/Layout";
+import { buttonClass } from "@/components/ui/Button";
 import { useAuthStore } from "@/store/auth.store";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
+    <Layout>
+      <div className="wrap py-24">
+        <div className="max-w-xl">
+          <p className="font-mono text-label text-muted">Error 404</p>
+          <h1 className="mt-2 text-h1">Esta página no existe</h1>
+          <p className="mt-4 text-lead text-muted">
+            Puede que el enlace esté mal escrito o que el producto ya no esté en el catálogo.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/productos" search={{ categoria: "", buscar: "", orden: "novedad", page: 1 }} className={buttonClass("primary")}>
+              Ver la tienda
+            </Link>
+            <Link to="/" className={buttonClass("secondary")}>
+              Ir al inicio
+            </Link>
+          </div>
         </div>
       </div>
-    </div>
+    </Layout>
   );
 }
 
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
-  console.error(error);
   const router = useRouter();
   useEffect(() => {
     console.error(error);
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Try again
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
+    <Layout>
+      <div className="wrap py-24">
+        <div className="max-w-xl">
+          <h1 className="text-h1">Esta página no se ha podido cargar</h1>
+          <p className="mt-4 text-lead text-muted">
+            Ha fallado algo por nuestra parte. Prueba otra vez en unos segundos.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                router.invalidate();
+                reset();
+              }}
+              className={buttonClass("primary")}
+            >
+              Volver a intentarlo
+            </button>
+            <Link to="/" className={buttonClass("secondary")}>
+              Ir al inicio
+            </Link>
+          </div>
         </div>
       </div>
-    </div>
+    </Layout>
   );
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "TechUniverse — Tecnología premium con envío rápido" },
+      { title: "TechUniverse: tecnología con la ficha técnica a la vista" },
       {
         name: "description",
         content:
-          "Descubre el catálogo TechUniverse: smartphones, portátiles, audio y televisores con ofertas exclusivas y garantía oficial.",
-      },
-    ],
-    links: [
-      { rel: "icon", href: "/logo.png" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:wght@400;500;600&display=swap",
+          "Smartphones, portátiles, tablets, audio, televisores y cámaras con su precio, sus descuentos ya aplicados y garantía oficial de 2 años.",
       },
     ],
   }),
@@ -112,8 +103,21 @@ function RootComponent() {
 
   return (
     <>
+      <HeadContent />
       <Outlet />
-      <Toaster position="top-right" richColors closeButton />
+      <Toaster
+        position="bottom-right"
+        closeButton
+        toastOptions={{
+          classNames: {
+            toast:
+              "!rounded-panel !border !border-line !bg-card !text-ink !shadow-overlay !font-sans !text-sm",
+            description: "!text-muted",
+            actionButton: "!bg-ink !text-bg !rounded-control",
+            closeButton: "!bg-card !border-line !text-muted",
+          },
+        }}
+      />
     </>
   );
 }

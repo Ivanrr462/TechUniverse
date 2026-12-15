@@ -8,6 +8,7 @@ import { useCartActions } from "@/hooks/useCart";
 import { useWishlist, useWishlistActions } from "@/hooks/useWishlist";
 import { useAuthStore } from "@/store/auth.store";
 import { formatPrice } from "@/lib/format";
+import { ProductImage } from "@/components/ui/ProductImage";
 import { getApiErrorMessage } from "@/lib/api";
 
 export const Route = createFileRoute("/productos/$id")({
@@ -72,16 +73,8 @@ function DetalleProducto() {
         </Link>
 
         <div className="mt-6 grid gap-10 lg:grid-cols-2">
-          <div className="surface-card animate-rise flex aspect-square items-center justify-center overflow-hidden bg-surface p-8">
-            {product.foto ? (
-              <img
-                src={product.foto}
-                alt={product.nombre}
-                className="max-h-full w-full object-contain"
-              />
-            ) : (
-              <span className="text-muted-foreground">Sin imagen</span>
-            )}
+          <div className="animate-rise relative aspect-square overflow-hidden rounded-frame bg-surface">
+            <ProductImage product={product} alt={product.nombre} eager sizes="(min-width: 1024px) 640px, 100vw" pad="p-[10%]" iconClassName="size-16" />
           </div>
 
           <div className="animate-rise">

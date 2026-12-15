@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { completePendingIntent } from "@/lib/pending-intent";
 import { Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Layout } from "@/components/Layout";
@@ -24,6 +26,8 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const { signIn } = useAuth();
   const navigate = useNavigate();
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -43,7 +47,9 @@ function LoginPage() {
     setLoading(true);
     try {
       await signIn({ email, password });
-      navigate({ to: "/cuenta" });
+      const returnTo = await completePendingIntent(queryClient);
+      if (returnTo) router.history.push(returnTo);
+      else navigate({ to: "/cuenta" });
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Credenciales incorrectas"));
     } finally {

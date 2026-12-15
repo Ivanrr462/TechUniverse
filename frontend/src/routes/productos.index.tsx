@@ -1,3 +1,4 @@
+import { categoryLabel } from "@/lib/product-media";
 import { createFileRoute } from "@tanstack/react-router";
 import { Layout, PageHeader } from "@/components/Layout";
 import { ProductCard } from "@/components/ProductCard";
@@ -68,7 +69,13 @@ function Catalogo() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <PageHeader
           eyebrow="Tienda"
-          title="Catálogo completo"
+          title={
+            buscar.trim()
+              ? `Resultados para «${buscar.trim()}»`
+              : categoria
+                ? categoryLabel(categoria)
+                : "Catálogo completo"
+          }
           description={
             catalog.isLoading
               ? "Cargando productos…"

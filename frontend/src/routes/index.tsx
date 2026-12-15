@@ -1,28 +1,46 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BadgePercent, ShieldCheck, Truck } from "lucide-react";
-import heroImage from "@/assets/hero-tech.jpg";
+import { ArrowRight, ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
 import { Layout } from "@/components/Layout";
 import { ProductCard } from "@/components/ProductCard";
-import { EmptyState, ErrorState, ProductGridSkeleton } from "@/components/States";
-import { useCatalog, useProducts, sortProducts } from "@/hooks/useProducts";
-import { useCategories } from "@/hooks/useCategories";
+import { ProductImage } from "@/components/ui/ProductImage";
+import { buttonClass } from "@/components/ui/Button";
+import { useProducts } from "@/hooks/useProducts";
 import { useWishlist } from "@/hooks/useWishlist";
-import { getApiErrorMessage } from "@/lib/api";
+import { formatPrice } from "@/lib/format";
+import { specLine } from "@/lib/product-media";
+import type { Producto } from "@/types";
+
+const SHOP_SEARCH = { categoria: "", buscar: "", orden: "novedad" as const, page: 1 };
+
+/**
+ * Una sección por categoría, en este orden. El primer id es el protagonista y el resto forma
+ * su fila; todos con foto oficial del modelo (DESIGN.md, v4). `pad` compensa la forma de las
+ * fotos de cada categoría para que los productos de una fila se vean a una escala parecida.
+ */
+const SHELVES: { categoria: string; title: string; ids: number[]; pad?: string }[] = [
+  { categoria: "Smartphones", title: "Smartphones", ids: [1, 2, 3, 27, 4, 5, 14] },
+  { categoria: "Portatiles", title: "Portátiles", ids: [36, 31, 38, 42, 50], pad: "p-[9%]" },
+  { categoria: "Tablets", title: "Tablets", ids: [61, 62, 63, 66, 69] },
+  { categoria: "Audio", title: "Audio", ids: [92, 90, 91, 93, 113, 95] },
+  { categoria: "Televisores", title: "Televisores", ids: [126, 122, 120, 128, 133, 143, 132], pad: "p-[8%]" },
+  { categoria: "Fotografia", title: "Fotografía", ids: [209, 197, 208, 196, 180, 185, 183], pad: "p-[10%]" },
+  { categoria: "Videojuegos", title: "Videojuegos", ids: [240, 242, 262, 255, 244], pad: "p-[14%]" },
+  { categoria: "Accesorios", title: "Accesorios", ids: [210, 221, 214, 215, 216, 220, 218], pad: "p-[10%]" },
+];
+
+const RAIL_ITEM = "w-[min(66vw,280px)] shrink-0 snap-start";
+
+const DESCRIPTION =
+  "Smartphones, portátiles, tablets, audio, televisores, cámaras y consolas con el precio final a la vista y garantía oficial de 2 años.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "TechUniverse — Tecnología premium con envío rápido" },
-      {
-        name: "description",
-        content:
-          "Descubre el catálogo TechUniverse: smartphones, portátiles, audio y televisores con ofertas exclusivas y garantía oficial.",
-      },
-      { property: "og:title", content: "TechUniverse — Tecnología premium con envío rápido" },
-      {
-        property: "og:description",
-        content: "Descubre el catálogo TechUniverse: smartphones, portátiles, audio y televisores con ofertas exclusivas y garantía oficial.",
-      },
+      { title: "TechUniverse: tienda de tecnología" },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: "TechUniverse: tienda de tecnología" },
+      { property: "og:description", content: DESCRIPTION },
     ],
   }),
   component: Home,
@@ -30,177 +48,309 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const productsQuery = useProducts();
-  const categoriesQuery = useCategories();
   const { data: wishlist } = useWishlist();
-  const wishIds = new Set((wishlist ?? []).map((p) => p.id));
+  const wishIds = useMemo(() => new Set((wishlist ?? []).map((p) => p.id)), [wishlist]);
 
-  const all = productsQuery.data ?? [];
-  const offers = sortProducts(
-    all.filter((p) => p.descuento > 0),
-    "precio_desc",
-  ).slice(0, 4);
-  const novedades = useCatalog({ orden: "novedad", page: 1, pageSize: 8 });
+  const all = useMemo(() => productsQuery.data ?? [], [productsQuery.data]);
+  const loading = productsQuery.isLoading;
+  const failed = productsQuery.isError;
+  const empty = !loading && !failed && all.length === 0;
+
+  const { shelves, deals } = useMemo(() => {
+    const byId = new Map(all.map((p) => [p.id, p]));
+    const shelves = SHELVES.map((s) => ({
+      ...s,
+      products: s.ids.map((id) => byId.get(id)).filter((p): p is Producto => Boolean(p)),
+    })).filter((s) => s.products.length > 0);
+    const discounted = all.filter((p) => p.descuento > 0);
+    const deals = { count: discounted.length, max: Math.max(0, ...discounted.map((p) => p.descuento)) };
+    return { shelves, deals };
+  }, [all]);
 
   return (
     <Layout>
-      <section className="gradient-hero relative overflow-hidden text-ink-foreground">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:py-28">
-          <div className="animate-rise">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1 text-xs font-medium uppercase tracking-[0.18em]">
-              Nueva temporada
-            </span>
-            <h1 className="mt-5 font-display text-4xl font-bold leading-tight sm:text-6xl">
-              Tecnología que <span className="text-accent">merece la pena</span>
-            </h1>
-            <p className="mt-5 max-w-lg text-base text-ink-foreground/75">
-              {productsQuery.isLoading
-                ? "Cargando catálogo…"
-                : `${all.length} productos seleccionados`}{" "}
-              entre smartphones, portátiles, audio y hogar. Precios claros, ofertas reales y entrega
-              en 24/48h.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                to="/productos"
-                search={{ categoria: "", buscar: "", orden: "novedad", page: 1 }}
-                className="gradient-accent inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-accent-foreground transition-transform hover:-translate-y-0.5"
-              >
-                Explorar tienda <ArrowRight className="size-4" />
-              </Link>
-              <Link
-                to="/ofertas"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/10"
-              >
-                Ver ofertas
+      <StoreHeader
+        loading={loading}
+        failed={failed}
+        empty={empty}
+        total={all.length}
+        onRetry={() => productsQuery.refetch()}
+      />
+
+      {!failed && !empty && (
+        <>
+          <QuickLinks available={loading ? null : new Set(shelves.map((s) => s.categoria))} />
+
+          {loading
+            ? SHELVES.slice(0, 3).map((s) => <ShelfSkeleton key={s.categoria} title={s.title} />)
+            : shelves.map((s, i) => (
+                <Shelf
+                  key={s.categoria}
+                  id={`seccion-${s.categoria}`}
+                  title={s.title}
+                  link={{ label: `Ver ${s.title.toLowerCase()}`, categoria: s.categoria }}
+                >
+                  <Lead product={s.products[0]} eager={i === 0} />
+                  {s.products.slice(1).map((p) => (
+                    <li key={p.id} className={RAIL_ITEM}>
+                      <ProductCard product={p} compact fill pad={s.pad} sizes="280px" wishlisted={wishIds.has(p.id)} />
+                    </li>
+                  ))}
+                </Shelf>
+              ))}
+
+          {!loading && deals.count > 0 && <DealsBand count={deals.count} max={deals.max} />}
+        </>
+      )}
+    </Layout>
+  );
+}
+
+function StoreHeader({
+  loading,
+  failed,
+  empty,
+  total,
+  onRetry,
+}: {
+  loading: boolean;
+  failed: boolean;
+  empty: boolean;
+  total: number;
+  onRetry: () => void;
+}) {
+  return (
+    <section aria-labelledby="tienda-titulo" className="wrap pt-12 md:pt-20">
+      <div className="enter grid gap-5 md:grid-cols-12 md:items-end">
+        <h1 id="tienda-titulo" className="max-w-[19ch] text-display md:col-span-8">
+          Tu próximo equipo te espera. <span className="text-muted">Al precio final, sin letra pequeña.</span>
+        </h1>
+        <div aria-live="polite" className="md:col-span-4 md:pb-3">
+          {failed ? (
+            <div className="flex flex-col items-start gap-4">
+              <p className="text-lead">No hemos podido cargar el catálogo. Comprueba tu conexión y vuelve a intentarlo.</p>
+              <button type="button" onClick={onRetry} className={buttonClass("primary", "lg")}>
+                <RotateCw strokeWidth={1.5} /> Volver a intentarlo
+              </button>
+            </div>
+          ) : empty ? (
+            <div className="flex flex-col items-start gap-4">
+              <p className="text-lead">Ahora mismo no hay productos a la venta.</p>
+              <Link to="/ayuda" className="link text-sm text-ink">
+                Ir a la ayuda
               </Link>
             </div>
-            <dl className="mt-10 grid max-w-md grid-cols-3 gap-6 border-t border-white/15 pt-6 text-sm">
-              <div>
-                <dt className="text-ink-foreground/60">Productos</dt>
-                <dd className="font-display text-xl font-bold">{all.length || "—"}</dd>
-              </div>
-              <div>
-                <dt className="text-ink-foreground/60">En oferta</dt>
-                <dd className="font-display text-xl font-bold">
-                  {all.filter((p) => p.descuento > 0).length || "—"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-ink-foreground/60">Categorías</dt>
-                <dd className="font-display text-xl font-bold">
-                  {categoriesQuery.data?.length ?? "—"}
-                </dd>
-              </div>
-            </dl>
-          </div>
-          <div className="animate-rise relative">
-            <img
-              src={heroImage}
-              alt="Selección de dispositivos tecnológicos de TechUniverse"
-              className="w-full rounded-3xl object-cover shadow-2xl"
-            />
+          ) : (
+            <p className="max-w-[30ch] text-muted">
+              {loading ? "Cargando el catálogo…" : `${total} productos de las marcas que ya conoces, con el descuento aplicado y 2 años de garantía oficial.`}
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Accesos a cada sección: la imagen es su protagonista. */
+function QuickLinks({ available }: { available: Set<string> | null }) {
+  const go = (e: MouseEvent, categoria: string) => {
+    const target = document.getElementById(`seccion-${categoria}`);
+    if (!target) return;
+    e.preventDefault();
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    target.focus({ preventScroll: true });
+  };
+  const item = "group flex flex-col items-center rounded-panel px-1 pb-2 pt-1 text-center";
+  const thumb = (id: number) => (
+    <span className="relative block size-20">
+      <ProductImage
+        product={{ id }}
+        sizes="80px"
+        pad="p-1"
+        eager
+        className="transition-transform duration-300 ease-ui [@media(hover:hover)]:group-hover:-translate-y-0.5"
+      />
+    </span>
+  );
+  const label = (text: string) => <span className="mt-2 text-sm font-medium leading-tight text-ink">{text}</span>;
+  const shelves = available ? SHELVES.filter((s) => available.has(s.categoria)) : SHELVES;
+
+  return (
+    <nav aria-label="Secciones de la tienda" className="mt-10 md:mt-14">
+      <ul className="wrap flex snap-x gap-1 overflow-x-auto pb-2 [scroll-padding-inline:var(--gut)] [scrollbar-width:none] lg:justify-between">
+        {shelves.map((s) => (
+          <li key={s.categoria} className="w-28 shrink-0 snap-start">
+            <a href={`#seccion-${s.categoria}`} onClick={(e) => go(e, s.categoria)} className={item}>
+              {thumb(s.ids[0])}
+              {label(s.title)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+type ShelfLink = { label: string; categoria: string };
+
+const ARROW =
+  "inline-grid size-11 place-items-center rounded-pill bg-surface text-ink transition-[background-color,color,opacity] duration-150 ease-ui enabled:hover:bg-ink enabled:hover:text-card disabled:opacity-35 [&_svg]:size-5";
+
+function Shelf({ id, title, link, children }: { id: string; title: string; link: ShelfLink; children: ReactNode }) {
+  const rail = useRef<HTMLUListElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+
+  const measure = useCallback(() => {
+    const el = rail.current;
+    if (!el) return;
+    setEdges({ start: el.scrollLeft <= 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
+  }, []);
+
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
+
+  const scroll = (dir: 1 | -1) => {
+    const el = rail.current;
+    if (!el) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: reduce ? "auto" : "smooth" });
+  };
+  const titleId = `${id}-titulo`;
+
+  return (
+    <section
+      id={id}
+      tabIndex={-1}
+      aria-labelledby={titleId}
+      className="scroll-mt-[var(--nav)] border-t border-line py-14 outline-none first-of-type:border-t-0 md:py-20"
+    >
+      <div className="wrap flex items-end justify-between gap-6">
+        <h2 id={titleId} className="text-h1">
+          {title}
+        </h2>
+        <div className="flex items-center gap-6">
+          <Link to="/productos" search={{ ...SHOP_SEARCH, categoria: link.categoria }} className="link text-sm text-ink">
+            {link.label}
+          </Link>
+          <div className="hidden gap-2 md:flex">
+            <button
+              type="button"
+              onClick={() => scroll(-1)}
+              disabled={edges.start}
+              aria-label={`Anteriores en ${title}`}
+              className={ARROW}
+            >
+              <ChevronLeft strokeWidth={1.5} />
+            </button>
+            <button
+              type="button"
+              onClick={() => scroll(1)}
+              disabled={edges.end}
+              aria-label={`Siguientes en ${title}`}
+              className={ARROW}
+            >
+              <ChevronRight strokeWidth={1.5} />
+            </button>
           </div>
         </div>
-      </section>
+      </div>
+      <ul
+        ref={rail}
+        onScroll={measure}
+        className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[var(--rail)] pb-4 [scroll-padding-inline:var(--rail)] [scrollbar-width:none] [--rail:max(var(--gut),calc((100%-1280px)/2))] md:gap-5"
+      >
+        {children}
+      </ul>
+    </section>
+  );
+}
 
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <div className="grid gap-4 sm:grid-cols-3">
-          {[
-            { icon: Truck, title: "Envío 24/48h", text: "Gratis en pedidos superiores a 50 €" },
-            { icon: ShieldCheck, title: "Garantía oficial", text: "2 años en todos los productos" },
-            { icon: BadgePercent, title: "Ofertas reales", text: "Descuentos aplicados al instante" },
-          ].map(({ icon: Icon, title, text }) => (
-            <div key={title} className="surface-card flex items-start gap-3 p-5">
-              <Icon className="mt-0.5 size-5 text-accent" />
-              <div>
-                <p className="font-semibold">{title}</p>
-                <p className="text-sm text-muted-foreground">{text}</p>
-              </div>
-            </div>
+/** El protagonista de la sección: tarjeta grande con foto oficial, su ficha resumida y una acción. */
+function Lead({ product, eager }: { product: Producto; eager?: boolean }) {
+  const hasDiscount = product.descuento > 0;
+  const spec = specLine(product);
+  return (
+    <li className="w-[min(84vw,600px)] shrink-0 snap-start">
+      <article className="group relative flex h-full min-h-[420px] flex-col overflow-hidden rounded-frame bg-card p-6 ring-1 ring-line md:min-h-[500px] md:p-9">
+        <h3 className="text-h2 font-medium">{product.nombre}</h3>
+        {spec && <p className="mt-1 line-clamp-1 text-sm text-muted">{spec}</p>}
+        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 num">
+          <span className="text-lg">{formatPrice(product.precioDescuento)}</span>
+          {hasDiscount && (
+            <>
+              <span className="text-muted line-through">{formatPrice(product.precio)}</span>
+              <span className="rounded-pill bg-highlight px-2.5 py-0.5 text-label font-semibold text-highlight-ink">
+                −{product.descuento} %
+              </span>
+            </>
+          )}
+        </p>
+        <div className="relative z-10 mt-5">
+          <Link to="/productos/$id" params={{ id: String(product.id) }} className={buttonClass("primary", "md")}>
+            Ver producto
+          </Link>
+        </div>
+        <Link
+          to="/productos/$id"
+          params={{ id: String(product.id) }}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="relative mt-6 block min-h-[200px] flex-1"
+        >
+          <ProductImage
+            product={product}
+            sizes="(min-width: 768px) 540px, 80vw"
+            pad="p-[2%]"
+            eager={eager}
+            className="transition-transform duration-[600ms] ease-ui [@media(hover:hover)]:group-hover:scale-[1.03]"
+          />
+        </Link>
+      </article>
+    </li>
+  );
+}
+
+/** Cierre de la página: las ofertas, sin repetir productos ya mostrados en las secciones. */
+function DealsBand({ count, max }: { count: number; max: number }) {
+  return (
+    <section aria-labelledby="ofertas-titulo" className="border-t border-line py-14 md:py-20">
+      <div className="wrap">
+        <div className="flex flex-col gap-6 rounded-frame bg-inv-bg p-7 text-inv-ink md:flex-row md:items-end md:justify-between md:p-12">
+          <div>
+            <h2 id="ofertas-titulo" className="text-h1">
+              Ofertas
+            </h2>
+            <p className="mt-3 max-w-[36ch] text-inv-muted">
+              {count === 1 ? "1 producto rebajado" : `${count} productos rebajados`}, hasta un{" "}
+              <span className="rounded-pill bg-highlight px-2 py-0.5 font-semibold text-highlight-ink num">−{max} %</span>.
+              El descuento ya está aplicado en el precio.
+            </p>
+          </div>
+          <Link to="/ofertas" className={`${buttonClass("inverse", "lg")} self-start md:self-auto`}>
+            Ver ofertas <ArrowRight strokeWidth={1.5} />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ShelfSkeleton({ title }: { title: string }) {
+  return (
+    <div className="border-t border-line py-14 first-of-type:border-t-0 md:py-20" aria-hidden="true">
+      <div className="wrap">
+        <p className="text-h1 text-line-strong">{title}</p>
+        <div className="mt-8 flex gap-5 overflow-hidden">
+          <div className="h-[420px] w-[min(84vw,600px)] shrink-0 animate-pulse rounded-frame bg-surface md:h-[500px]" />
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-[420px] w-[280px] shrink-0 animate-pulse rounded-frame bg-surface md:h-[500px]" />
           ))}
         </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-              Ofertas destacadas
-            </p>
-            <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">
-              Precios rebajados hoy
-            </h2>
-          </div>
-          <Link
-            to="/ofertas"
-            className="hidden items-center gap-1 text-sm font-medium text-accent hover:underline sm:inline-flex"
-          >
-            Ver todas <ArrowRight className="size-4" />
-          </Link>
-        </div>
-        <div className="mt-6">
-          {productsQuery.isLoading ? (
-            <ProductGridSkeleton count={4} />
-          ) : productsQuery.isError ? (
-            <ErrorState
-              message={getApiErrorMessage(productsQuery.error)}
-              onRetry={() => productsQuery.refetch()}
-            />
-          ) : offers.length === 0 ? (
-            <EmptyState title="Sin ofertas activas" description="Vuelve pronto para nuevos descuentos." />
-          ) : (
-            <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
-              {offers.map((p, i) => (
-                <ProductCard key={p.id} product={p} index={i} wishlisted={wishIds.has(p.id)} />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <h2 className="font-display text-2xl font-bold sm:text-3xl">Compra por categoría</h2>
-        <div className="mt-6 flex flex-wrap gap-3">
-          {categoriesQuery.isLoading
-            ? Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="h-11 w-32 animate-pulse rounded-full bg-muted" />
-              ))
-            : (categoriesQuery.data ?? []).map((c) => (
-                <Link
-                  key={c.id}
-                  to="/productos"
-                  search={{ categoria: c.nombre, orden: "novedad", page: 1, buscar: "" }}
-                  className="surface-card hover-lift px-5 py-3 text-sm font-medium"
-                >
-                  {c.nombre}
-                </Link>
-              ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <div className="flex items-end justify-between gap-4">
-          <h2 className="font-display text-2xl font-bold sm:text-3xl">Novedades del catálogo</h2>
-          <Link
-            to="/productos"
-            search={{ categoria: "", buscar: "", orden: "novedad", page: 1 }}
-            className="hidden items-center gap-1 text-sm font-medium text-accent hover:underline sm:inline-flex"
-          >
-            Ver catálogo <ArrowRight className="size-4" />
-          </Link>
-        </div>
-        <div className="mt-6">
-          {novedades.isLoading ? (
-            <ProductGridSkeleton />
-          ) : (
-            <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
-              {novedades.items.map((p, i) => (
-                <ProductCard key={p.id} product={p} index={i} wishlisted={wishIds.has(p.id)} />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-    </Layout>
+      </div>
+    </div>
   );
 }

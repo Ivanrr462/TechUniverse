@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Loader2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Layout, PageHeader } from "@/components/Layout";
+import { ProductImage } from "@/components/ui/ProductImage";
 import { EmptyState, ErrorState, Spinner } from "@/components/States";
 import { useCart, useCartActions } from "@/hooks/useCart";
 import { formatPrice } from "@/lib/format";
@@ -59,15 +60,9 @@ function CarritoPage() {
                     <Link
                       to="/productos/$id"
                       params={{ id: String(item.id) }}
-                      className="size-24 shrink-0 overflow-hidden rounded-lg bg-surface"
+                      className="relative size-24 shrink-0 overflow-hidden rounded-panel bg-surface"
                     >
-                      {item.foto && (
-                        <img
-                          src={item.foto}
-                          alt={item.nombre}
-                          className="h-full w-full object-contain p-2"
-                        />
-                      )}
+                      <ProductImage product={item} alt={item.nombre} sizes="96px" pad="p-2" iconClassName="size-6" />
                     </Link>
                     <div className="flex flex-1 flex-col justify-between gap-3">
                       <div className="flex items-start justify-between gap-3">

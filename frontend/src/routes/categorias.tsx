@@ -43,7 +43,7 @@ function Categorias() {
           {categoriesQuery.isLoading ? (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="h-32 animate-pulse rounded-xl bg-muted" />
+                <div key={i} className="h-32 animate-pulse rounded-frame bg-surface" />
               ))}
             </div>
           ) : categoriesQuery.isError ? (
