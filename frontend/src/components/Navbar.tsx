@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { ArrowRight, Heart, LogOut, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
@@ -93,8 +93,8 @@ export function Navbar() {
   };
 
   const navLink =
-    "relative py-2 text-[0.8125rem] font-medium uppercase tracking-[0.08em] text-ink/70 transition-colors duration-150 hover:text-ink " +
-    "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-150 hover:after:scale-x-100";
+    "nav-link relative py-2 text-[0.8125rem] font-medium uppercase tracking-[0.08em] text-ink/70 transition-colors duration-150 hover:text-ink " +
+    "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:origin-left after:scale-x-0 after:bg-ink hover:after:scale-x-100";
 
   return (
     <>
@@ -137,19 +137,19 @@ export function Navbar() {
                 setOpen(false);
                 setSearchOpen((v) => !v);
               }}
-              className={iconButtonClass("max-[359px]:hidden")}
+              className={iconButtonClass("hm-search max-[359px]:hidden")}
             >
               <IconSwap on={searchOpen} off={<Search strokeWidth={1.5} />} onIcon={<X strokeWidth={1.5} />} />
             </button>
             {isAuthenticated && (
-              <Link to="/wishlist" aria-label="Favoritos" className={iconButtonClass("hidden sm:inline-grid")}>
+              <Link to="/wishlist" aria-label="Favoritos" className={iconButtonClass("hm-heart hidden sm:inline-grid")}>
                 <Heart strokeWidth={1.5} />
               </Link>
             )}
             <Link
               to="/carrito"
               aria-label={count > 0 ? `Cesta, ${count} ${count === 1 ? "producto" : "productos"}` : "Cesta"}
-              className={iconButtonClass()}
+              className={iconButtonClass("hm-bag")}
             >
               <ShoppingBag strokeWidth={1.5} />
               {count > 0 && (
@@ -164,20 +164,20 @@ export function Navbar() {
             </Link>
             {isAuthenticated ? (
               <>
-                <Link to="/cuenta" aria-label="Mi cuenta" className={iconButtonClass("hidden sm:inline-grid")}>
+                <Link to="/cuenta" aria-label="Mi cuenta" className={iconButtonClass("hm-user hidden sm:inline-grid")}>
                   <User strokeWidth={1.5} />
                 </Link>
                 <button
                   type="button"
                   aria-label="Cerrar sesión"
                   onClick={() => void signOut()}
-                  className={iconButtonClass("hidden lg:inline-grid")}
+                  className={iconButtonClass("hm-logout hidden lg:inline-grid")}
                 >
                   <LogOut strokeWidth={1.5} />
                 </button>
               </>
             ) : (
-              <Link to="/login" aria-label="Iniciar sesión" className={iconButtonClass("hidden sm:inline-grid")}>
+              <Link to="/login" aria-label="Iniciar sesión" className={iconButtonClass("hm-user hidden sm:inline-grid")}>
                 <User strokeWidth={1.5} />
               </Link>
             )}
@@ -191,7 +191,7 @@ export function Navbar() {
                 setSearchOpen(false);
                 setOpen((v) => !v);
               }}
-              className={iconButtonClass("lg:hidden")}
+              className={iconButtonClass("hm-menu lg:hidden")}
             >
               <IconSwap on={open} off={<Menu strokeWidth={1.5} />} onIcon={<X strokeWidth={1.5} />} />
             </button>
@@ -235,12 +235,13 @@ export function Navbar() {
           className="panel-in fixed inset-x-0 bottom-0 top-[var(--nav)] z-40 overflow-y-auto border-t border-line bg-bg lg:hidden"
         >
           <nav aria-label="Menú" className="wrap flex flex-col pb-6 pt-14">
-            {NAV.map((item) => (
+            {NAV.map((item, i) => (
               <Link
                 key={item.to}
                 to={item.to}
                 search={"search" in item ? item.search : undefined}
-                className="flex h-14 items-center border-b border-line text-h3"
+                style={{ "--stagger": `${60 + i * 40}ms` } as CSSProperties}
+                className="stagger-in flex h-14 items-center border-b border-line text-h3"
                 activeProps={{ className: "text-accent", "aria-current": "page" }}
               >
                 {item.label}

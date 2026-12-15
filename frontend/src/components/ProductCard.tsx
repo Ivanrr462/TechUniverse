@@ -75,7 +75,7 @@ export function ProductCard({ product, wishlisted, compact = false, sizes, eager
   return (
     <article className={`group relative flex flex-col ${fill ? "h-full" : ""}`}>
       <div
-        className={`relative overflow-hidden rounded-frame bg-card ${
+        className={`lift relative overflow-hidden rounded-frame bg-card ${
           fill ? "aspect-square md:aspect-auto md:min-h-[280px] md:flex-1" : "aspect-square"
         }`}
       >

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { categoryIcon, getProductPhoto } from "@/lib/product-media";
 import type { Producto } from "@/types";
 
@@ -31,6 +31,11 @@ export function ProductImage({
 }: Props) {
   const photo = getProductPhoto(product);
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  // Si la foto ya estaba en caché, puede haber cargado antes de que React escuche el evento.
+  const imgRef = useCallback((img: HTMLImageElement | null) => {
+    if (img?.complete && img.naturalWidth > 0) setLoaded(true);
+  }, []);
   const Icon = categoryIcon(product.categoria?.nombre);
 
   if (!photo || failed) {
@@ -52,8 +57,11 @@ export function ProductImage({
       loading={eager ? "eager" : "lazy"}
       fetchPriority={eager ? "high" : undefined}
       decoding="async"
+      ref={imgRef}
+      onLoad={() => setLoaded(true)}
       onError={() => setFailed(true)}
-      className={`absolute inset-0 size-full object-contain ${pad} ${className}`}
+      data-loaded={loaded}
+      className={`product-img absolute inset-0 size-full object-contain ${pad} ${className}`}
     />
   );
 }

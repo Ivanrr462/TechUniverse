@@ -47,7 +47,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 export function iconButtonClass(extra = "") {
   return (
     "relative inline-grid size-11 shrink-0 place-items-center rounded-pill text-ink " +
-    "press [@media(hover:hover)]:hover:bg-surface " +
+    "press icon-btn " +
     "disabled:pointer-events-none disabled:text-muted [&_svg]:size-5 " +
     extra
   ).trim();

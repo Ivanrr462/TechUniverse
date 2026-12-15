@@ -336,14 +336,88 @@
   }
   > [data-hidden="true"] {
     opacity: 0;
-    transform: scale(0.6) rotate(-45deg);
-    filter: blur(2px);
+    transform: scale(0.8);
+    filter: blur(3px);
+  }
+}
+
+/* Botones de icono (cabecera y resto): al pasar el ratón la píldora de fondo crece desde el centro
+   en vez de encenderse de golpe, y el icono hace un gesto propio de lo que representa. */
+.icon-btn {
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--color-surface);
+    opacity: 0;
+    transform: scale(0.7);
+    transition:
+      transform 220ms var(--ease-out-strong),
+      opacity 160ms var(--ease-out-strong);
+  }
+  &[aria-expanded="true"]::before {
+    opacity: 1;
+    transform: none;
+  }
+  svg {
+    transition: transform 260ms var(--ease-out-strong);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover::before {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Lupa: se inclina como quien mira de cerca */
+  .hm-search:hover svg {
+    transform: rotate(-12deg) scale(1.08);
+  }
+  /* Cesta: se levanta, como al cogerla */
+  .hm-bag:hover svg {
+    transform: translateY(-2px);
+  }
+  /* Cuenta y favoritos: un pequeño latido de escala */
+  .hm-user:hover svg {
+    transform: translateY(-1px) scale(1.06);
+  }
+  .hm-heart:hover svg {
+    transform: scale(1.14);
+  }
+  /* Cerrar sesión: la flecha sale hacia la puerta */
+  .hm-logout:hover svg {
+    transform: translateX(2px);
+  }
+  /* Menú: las líneas se abren a lo ancho */
+  .hm-menu:hover svg {
+    transform: scaleX(1.15);
+  }
+  /* Con el panel abierto, la X no gesticula */
+  .icon-btn[aria-expanded="true"]:hover svg {
+    transform: none;
+  }
+}
+
+/* Enlaces de la cabecera: la línea se dibuja desde la izquierda al entrar y se recoge hacia la
+   derecha al salir, siguiendo al ratón. */
+.nav-link::after {
+  transform-origin: right;
+  transition: transform 260ms var(--ease-out-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover::after {
+    transform-origin: left;
   }
 }
 
 /* Contador de la cesta: aparece con un pequeño salto cuando cambia */
 @utility badge-pop {
-  animation: badge-pop 320ms var(--ease-out-strong) both;
+  animation: badge-pop 240ms var(--ease-out-strong) both;
 }
 
 @keyframes badge-pop {
@@ -351,27 +425,70 @@
     opacity: 0;
     transform: scale(0.6);
   }
-  60% {
-    opacity: 1;
-    transform: scale(1.12);
-  }
-  to {
-    transform: none;
+}
+
+/* Titular de la home: cada palabra sube desde su máscara, una vez al cargar (taste: hero entrance).
+   El texto está completo en el DOM: sin JS o con movimiento reducido se ve quieto. */
+.word-mask {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  vertical-align: top;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+  > span {
+    display: inline-block;
+    animation: word-rise 900ms var(--ease-out-strong) both;
+    animation-delay: var(--d, 0ms);
   }
 }
 
-/* Aparición al hacer scroll (home): una vez por sección, escalonada dentro de ella.
-   Sin JS el contenido se ve: solo se oculta cuando el script marca la sección como pendiente. */
-[data-reveal="pending"] .reveal-item {
-  opacity: 0;
-  transform: translateY(24px);
+@keyframes word-rise {
+  from {
+    transform: translateY(108%);
+  }
 }
 
-[data-reveal] .reveal-item {
+/* Lo que acompaña al titular: llega cuando la última palabra va por la mitad */
+@utility enter-after {
+  animation: rise 620ms var(--ease-out-strong) both;
+  animation-delay: var(--d, 420ms);
+}
+
+/* Foto de producto: aparece con un fundido al terminar de cargar (como Nothing), nunca a saltos */
+.product-img {
   transition:
-    opacity 500ms var(--ease-out-strong),
-    transform 700ms var(--ease-out-strong);
-  transition-delay: var(--reveal-delay, 0ms);
+    opacity 400ms ease-out,
+    transform 600ms var(--ease-out-strong);
+  &[data-loaded="false"] {
+    opacity: 0;
+  }
+}
+
+/* Tarjeta con enlace (como la tienda de Apple): crece un 1 % y su sombra se abre al pasar el ratón */
+.lift {
+  transition:
+    transform 300ms cubic-bezier(0, 0, 0.5, 1),
+    box-shadow 300ms cubic-bezier(0, 0, 0.5, 1);
+  @media (hover: hover) and (pointer: fine) {
+    .group:hover > &,
+    &:is(.group):hover {
+      transform: scale(1.01);
+      box-shadow:
+        0 0 0 1px var(--color-line),
+        0 10px 30px -12px rgb(13 42 28 / 18%);
+    }
+  }
+}
+
+/* Fila de productos (como Nothing): al pasar por una tarjeta, las demás se apagan un poco */
+@media (hover: hover) and (pointer: fine) {
+  .rail > li {
+    transition: opacity 500ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .rail:has(> li:hover) > li:not(:hover) {
+    opacity: 0.55;
+  }
 }
 
 /* Accesos rápidos: entrada escalonada tras el titular, solo al cargar */
