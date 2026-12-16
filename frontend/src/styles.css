@@ -515,3 +515,79 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ---- Páginas interiores ---- */
+
+/* Campo de texto: ficha blanca con hairline; en foco, anillo de tinta. 16 px para que iOS no amplíe. */
+.field-input {
+  display: block;
+  width: 100%;
+  height: 3rem;
+  padding-inline: 1rem;
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-size: 1rem;
+  box-shadow: inset 0 0 0 1px rgb(13 42 28 / 22%);
+  transition: box-shadow 160ms var(--ease-out-strong);
+  &::placeholder {
+    color: var(--color-muted);
+    opacity: 0.75;
+  }
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--color-ink);
+  }
+  &[aria-invalid="true"] {
+    box-shadow: inset 0 0 0 1px var(--color-error);
+  }
+  &[aria-invalid="true"]:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--color-error);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:focus-visible):not([aria-invalid="true"]) {
+      box-shadow: inset 0 0 0 1px rgb(13 42 28 / 45%);
+    }
+  }
+}
+select.field-input {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%230d2a1c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  cursor: pointer;
+}
+
+/* Filtros en píldora (tienda): la activa en tinta */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 2.5rem;
+  padding-inline: 1.125rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  transition:
+    background-color 160ms var(--ease-out-strong),
+    color 160ms var(--ease-out-strong),
+    box-shadow 160ms var(--ease-out-strong),
+    transform 160ms var(--ease-out-strong);
+  &:active {
+    transform: scale(0.96);
+    transition-duration: 90ms;
+  }
+  &[aria-current="true"] {
+    background: var(--color-ink);
+    color: var(--color-bg);
+    box-shadow: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:not([aria-current="true"]):hover {
+      box-shadow: inset 0 0 0 1px rgb(13 42 28 / 45%);
+    }
+  }
+}

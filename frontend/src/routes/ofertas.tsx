@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { Layout, PageHeader } from "@/components/Layout";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Tag } from "lucide-react";
+import { Layout } from "@/components/Layout";
+import { DiscountTag, MaskedWords, SHOP_ALL } from "@/components/Page";
+import { buttonClass } from "@/components/ui/Button";
 import { ProductCard } from "@/components/ProductCard";
 import { Pagination } from "@/components/Pagination";
-import { EmptyState, ErrorState, ProductGridSkeleton } from "@/components/States";
+import { EmptyState, ErrorState, GRID, ProductGridSkeleton } from "@/components/States";
 import { useCatalog } from "@/hooks/useProducts";
 import { useWishlist } from "@/hooks/useWishlist";
 import { getApiErrorMessage } from "@/lib/api";
@@ -30,37 +33,72 @@ export const Route = createFileRoute("/ofertas")({
 function Ofertas() {
   const [page, setPage] = useState(1);
   const catalog = useCatalog({ orden: "precio_desc", page, soloOfertas: true, pageSize: 12 });
+  const all = useCatalog({ orden: "precio_desc", page: 1, soloOfertas: true, pageSize: 999 });
+  const max = all.items.reduce((m, p) => Math.max(m, p.descuento), 0);
   const { data: wishlist } = useWishlist();
   const wishIds = new Set((wishlist ?? []).map((p) => p.id));
 
   return (
     <Layout>
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <PageHeader
-          eyebrow="Descuentos"
-          title="Ofertas activas"
-          description={
-            catalog.isLoading ? "Buscando descuentos…" : `${catalog.total} productos rebajados`
-          }
-        />
-        <div className="mt-8">
-          {catalog.isLoading ? (
-            <ProductGridSkeleton count={12} />
-          ) : catalog.isError ? (
-            <ErrorState message={getApiErrorMessage(catalog.error)} onRetry={() => catalog.refetch()} />
-          ) : catalog.items.length === 0 ? (
-            <EmptyState title="No hay ofertas ahora mismo" description="Vuelve pronto, actualizamos los descuentos con frecuencia." />
-          ) : (
-            <>
-              <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
-                {catalog.items.map((p, i) => (
-                  <ProductCard key={p.id} product={p} index={i} wishlisted={wishIds.has(p.id)} />
-                ))}
-              </div>
-              <Pagination page={catalog.page} totalPages={catalog.totalPages} onChange={setPage} />
-            </>
-          )}
+      <header className="wrap pt-8 md:pt-10">
+        <div className="flex flex-col gap-6 rounded-frame bg-inv-bg p-7 text-inv-ink md:flex-row md:items-end md:justify-between md:p-12">
+          <h1 className="text-display">
+            <MaskedWords text="Ofertas." />{" "}
+            <span className="text-inv-muted">
+              <MaskedWords text="El descuento ya está en el precio." start={1} />
+            </span>
+          </h1>
+          <p aria-live="polite" className="enter-after shrink-0 text-inv-muted md:max-w-[32ch] md:pb-2 md:text-right">
+            {catalog.isLoading ? (
+              "Buscando descuentos…"
+            ) : (
+              <>
+                {catalog.total === 1 ? "1 producto rebajado" : `${catalog.total} productos rebajados`}
+                {max > 0 && (
+                  <>
+                    , hasta un <DiscountTag value={max} className="text-sm" />
+                  </>
+                )}
+              </>
+            )}
+          </p>
         </div>
+      </header>
+
+      <div className="wrap pb-6 pt-10 md:pt-14">
+        {catalog.isLoading ? (
+          <ProductGridSkeleton count={12} />
+        ) : catalog.isError ? (
+          <ErrorState message={getApiErrorMessage(catalog.error)} onRetry={() => catalog.refetch()} />
+        ) : catalog.items.length === 0 ? (
+          <EmptyState
+            icon={<Tag />}
+            title="No hay ofertas ahora mismo"
+            description="Cuando rebajemos un producto aparecerá aquí con el descuento ya aplicado."
+            action={
+              <Link to="/productos" search={SHOP_ALL} className={buttonClass("secondary")}>
+                Ver toda la tienda
+              </Link>
+            }
+          />
+        ) : (
+          <>
+            <div className={GRID}>
+              {catalog.items.map((p, i) => (
+                <ProductCard key={p.id} product={p} wishlisted={wishIds.has(p.id)} eager={i < 4} sizes="(min-width: 1024px) 300px, (min-width: 768px) 33vw, 50vw" />
+              ))}
+            </div>
+            <Pagination
+              page={catalog.page}
+              totalPages={catalog.totalPages}
+              onChange={(p) => {
+                setPage(p);
+                const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+                window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+              }}
+            />
+          </>
+        )}
       </div>
     </Layout>
   );

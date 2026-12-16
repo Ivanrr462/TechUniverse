@@ -2,9 +2,11 @@ import { useState } from "react";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { completePendingIntent } from "@/lib/pending-intent";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Layout } from "@/components/Layout";
+import { AuthShell, Field } from "@/components/Page";
+import { buttonClass } from "@/components/ui/Button";
 import { useAuth } from "@/hooks/useAuth";
 import { getApiErrorMessage } from "@/lib/api";
 
@@ -15,7 +17,7 @@ export const Route = createFileRoute("/registro")({
       {
         name: "description",
         content:
-          "Crea tu cuenta gratuita en TechUniverse y guarda productos en tu wishlist y tu cesta de compra.",
+          "Crea tu cuenta en TechUniverse para guardar favoritos y mantener tu cesta entre visitas.",
       },
       { property: "og:title", content: "Crear cuenta | TechUniverse" },
       { property: "og:description", content: "Regístrate en TechUniverse en menos de un minuto." },
@@ -38,9 +40,9 @@ function RegisterPage() {
 
   const validate = () => {
     const next: Record<string, string> = {};
-    if (form.name.trim().length < 3) next.name = "Introduce tu nombre completo";
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = "Introduce un email válido";
-    if (form.password.length < 8) next.password = "Mínimo 8 caracteres";
+    if (form.name.trim().length < 3) next.name = "Escribe tu nombre (al menos 3 letras)";
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = "Escribe un correo válido, como nombre@correo.com";
+    if (form.password.length < 8) next.password = "Usa al menos 8 caracteres";
     if (form.password !== form.confirm) next.confirm = "Las contraseñas no coinciden";
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -68,59 +70,48 @@ function RegisterPage() {
   };
 
   const fields = [
-    { key: "name" as const, label: "Nombre", type: "text", placeholder: "Ada Lovelace" },
-    { key: "email" as const, label: "Email", type: "email", placeholder: "tu@email.com" },
-    { key: "password" as const, label: "Contraseña", type: "password", placeholder: "••••••••" },
-    { key: "confirm" as const, label: "Repetir contraseña", type: "password", placeholder: "••••••••" },
+    { key: "name" as const, label: "Nombre y apellidos", type: "text", autoComplete: "name" },
+    { key: "email" as const, label: "Correo electrónico", type: "email", autoComplete: "email", placeholder: "tu@correo.com" },
+    { key: "password" as const, label: "Contraseña", type: "password", autoComplete: "new-password", hint: "Al menos 8 caracteres." },
+    { key: "confirm" as const, label: "Repite la contraseña", type: "password", autoComplete: "new-password" },
   ];
 
   return (
     <Layout>
-      <div className="mx-auto flex max-w-md flex-col px-4 py-16">
-        <div className="animate-rise surface-card p-8">
-          <span className="gradient-accent inline-flex size-10 items-center justify-center rounded-xl text-accent-foreground">
-            <Sparkles className="size-5" />
-          </span>
-          <h1 className="mt-5 font-display text-2xl font-bold">Crea tu cuenta</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Guarda favoritos, gestiona tu cesta y compra más rápido.
-          </p>
-
-          <form onSubmit={onSubmit} className="mt-7 space-y-4" noValidate>
-            {fields.map((f) => (
-              <div key={f.key}>
-                <label htmlFor={f.key} className="text-sm font-medium">
-                  {f.label}
-                </label>
-                <input
-                  id={f.key}
-                  type={f.type}
-                  value={form[f.key]}
-                  onChange={set(f.key)}
-                  placeholder={f.placeholder}
-                  className="mt-1.5 w-full rounded-lg border border-input bg-background px-4 py-2.5 text-sm outline-none focus:border-accent"
-                />
-                {errors[f.key] && <p className="mt-1 text-xs text-destructive">{errors[f.key]}</p>}
-              </div>
-            ))}
-            <button
-              type="submit"
-              disabled={loading}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
-            >
-              {loading && <Loader2 className="size-4 animate-spin" />}
-              Crear cuenta
-            </button>
-          </form>
-
-          <p className="mt-6 text-center text-sm text-muted-foreground">
+      <AuthShell
+        title="Crea tu cuenta."
+        muted="En menos de un minuto."
+        lead="Con tu cuenta guardas favoritos, mantienes tu cesta entre visitas y compras más rápido."
+        footer={
+          <p>
             ¿Ya tienes cuenta?{" "}
-            <Link to="/login" className="font-medium text-accent hover:underline">
+            <Link to="/login" className="link text-ink">
               Inicia sesión
             </Link>
           </p>
-        </div>
-      </div>
+        }
+      >
+        <form onSubmit={onSubmit} className="grid gap-5" noValidate>
+          {fields.map((f) => (
+            <Field
+              key={f.key}
+              id={f.key}
+              label={f.label}
+              type={f.type}
+              autoComplete={f.autoComplete}
+              placeholder={f.placeholder}
+              hint={f.hint}
+              value={form[f.key]}
+              onChange={set(f.key)}
+              error={errors[f.key]}
+            />
+          ))}
+          <button type="submit" disabled={loading} className={buttonClass("primary", "lg", "mt-2 w-full")}>
+            {loading && <Loader2 className="animate-spin" strokeWidth={1.5} />}
+            {loading ? "Creando tu cuenta…" : "Crear cuenta"}
+          </button>
+        </form>
+      </AuthShell>
     </Layout>
   );
 }
