@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { addToCart, fetchCart, removeCartItem, updateCartItem } from "@/services/cart.service";
 import { getApiErrorMessage } from "@/lib/api";
@@ -15,13 +16,16 @@ export function useCart() {
 
 export function useCartActions() {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const token = useAuthStore((s) => s.token);
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["cesta"] });
 
   const add = useMutation({
     mutationFn: ({ id, cantidad = 1 }: { id: number; cantidad?: number }) => addToCart(id, cantidad),
     onSuccess: () => {
-      toast.success("Producto añadido a la cesta");
+      toast.success("Añadido a la cesta", {
+        action: { label: "Ver cesta", onClick: () => router.history.push("/carrito") },
+      });
       invalidate();
     },
     onError: (e) => toast.error(getApiErrorMessage(e, "No se pudo añadir a la cesta")),

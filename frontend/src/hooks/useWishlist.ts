@@ -27,19 +27,19 @@ export function useWishlistActions() {
   const add = useMutation({
     mutationFn: (id: number) => addToWishlist(id),
     onSuccess: () => {
-      toast.success("Añadido a tu wishlist");
+      toast.success("Guardado en favoritos");
       invalidate();
     },
-    onError: (e) => toast.error(getApiErrorMessage(e, "No se pudo añadir a la wishlist")),
+    onError: (e) => toast.error(getApiErrorMessage(e, "No se ha podido guardar en favoritos")),
   });
 
   const remove = useMutation({
     mutationFn: (id: number) => removeFromWishlist(id),
     onSuccess: () => {
-      toast.success("Eliminado de tu wishlist");
+      toast.success("Quitado de favoritos");
       invalidate();
     },
-    onError: (e) => toast.error(getApiErrorMessage(e, "No se pudo eliminar de la wishlist")),
+    onError: (e) => toast.error(getApiErrorMessage(e, "No se ha podido quitar de favoritos")),
   });
 
   return { add, remove, isAuthenticated: Boolean(token) };

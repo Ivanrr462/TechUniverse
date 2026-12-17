@@ -1,207 +1,289 @@
 @import "tailwindcss" source(none);
 @source "../src";
-@import "tw-animate-css";
-
-@custom-variant dark (&:is(.dark *));
 
 /*
- * Design system definition.
+ * TechUniverse v4: sistema visual (ver DESIGN.md).
+ * Gris claro y blanco, tinta verde casi negra, un amarillo solo para descuentos, Mona Sans,
+ * productos con fotos oficiales sobre fichas blancas, botones píldora.
  *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ * Los nombres antiguos (background, foreground, primary, secondary, accent, surface-card,
+ * hover-lift…) se mantienen como alias del nuevo sistema mientras se rediseñan el resto de
+ * páginas, para que ninguna quede rota.
  */
 
-@theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-ring-offset-background: var(--background);
-  --color-surface: var(--surface);
-  --color-ink: var(--ink);
-  --color-ink-foreground: var(--ink-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+/* Mona Sans, variable (200–900, anchura 75–125): un archivo por subconjunto */
+@font-face {
+  font-family: "Mona Sans";
+  font-style: normal;
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  src: url("/fonts/mona-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Mona Sans";
+  font-style: normal;
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  src: url("/fonts/mona-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@theme {
+  /* Neutros */
+  --color-bg: #f7f7f7;
+  --color-surface: #ebebeb;
+  --color-card: #ffffff;
+  --color-ink: #0d2a1c;
+  --color-muted: #56615b;
+  --color-line: rgb(13 42 28 / 10%);
+  --color-line-strong: #8a938e;
+
+  /* Acento */
+  --color-accent: #0d2a1c;
+  /* Amarillo: solo la etiqueta de descuento y la marca. Nunca como texto sobre claro. */
+  --color-highlight: #f6e016;
+  --color-highlight-ink: #0d2a1c;
+  --color-accent-ink: #ffffff;
+  --color-accent-hover: #24473a;
+  --color-accent-soft: rgb(246 224 22 / 35%);
+
+  /* Inverso */
+  --color-inv-bg: #0d2a1c;
+  --color-inv-surface: #1b3a2b;
+  --color-inv-ink: #f7f7f7;
+  --color-inv-muted: #a3b0a8;
+  --color-inv-accent: #f6e016;
+  --color-inv-line: rgb(247 247 247 / 14%);
+
+  /* Semánticos */
+  --color-success: #1d6b45;
+  --color-warning: #8a5300;
+  --color-error: #b3261e;
+  --color-info: #2a5a86;
+
+  /* Alias del sistema anterior (no usar en código nuevo) */
+  --color-background: var(--color-bg);
+  --color-foreground: var(--color-ink);
+  --color-card-foreground: var(--color-ink);
+  --color-popover: var(--color-card);
+  --color-popover-foreground: var(--color-ink);
+  --color-primary: var(--color-accent);
+  --color-primary-foreground: var(--color-accent-ink);
+  --color-secondary: var(--color-surface);
+  --color-secondary-foreground: var(--color-ink);
+  --color-muted-foreground: var(--color-muted);
+  --color-accent-foreground: var(--color-accent-hover);
+  --color-destructive: var(--color-error);
+  --color-destructive-foreground: #ffffff;
+  --color-success-foreground: #ffffff;
+  --color-border: var(--color-line);
+  --color-input: var(--color-line-strong);
+  --color-ring: var(--color-accent);
+  --color-ink-foreground: var(--color-bg);
+
+  /* Tipografía */
+  --font-sans: "Mona Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Mona Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Sin monoespaciada en la tienda: el alias apunta a la sans (las cifras van tabulares con .num) */
+  --font-mono: "Mona Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --text-display: clamp(2.75rem, 1.6rem + 3.6vw, 4.75rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.04em;
+  --text-h1: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  --text-h3--line-height: 1.3;
+  --text-h3--letter-spacing: -0.01em;
+  --text-lead: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  --text-lead--line-height: 1.5;
+  --text-label: 0.8125rem;
+  --text-label--letter-spacing: 0.01em;
+  --text-label--line-height: 1.4;
+  --text-price-xl: clamp(2rem, 1.7rem + 1.1vw, 2.5rem);
+  --text-price-xl--line-height: 1;
+  --text-price-xl--letter-spacing: -0.02em;
+
+  /* Radios */
+  --radius-xs: 4px;
+  --radius-control: 8px;
+  --radius-panel: 16px;
+  --radius-frame: 24px;
+  --radius-pill: 999px;
+
+  /* Sombras */
+  --shadow-hover: 0 12px 24px -12px rgb(13 42 28 / 8%);
+  --shadow-overlay: 0 24px 48px -16px rgb(13 42 28 / 18%);
+
+  /* Movimiento */
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Curvas fuertes (Emil Kowalski): salida rápida para respuesta, in-out para movimiento */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 :root {
-  --radius: 0.875rem;
-  --background: oklch(0.987 0.003 95);
-  --foreground: oklch(0.19 0.015 265);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.19 0.015 265);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.19 0.015 265);
-  --primary: oklch(0.21 0.02 265);
-  --primary-foreground: oklch(0.985 0.003 95);
-  --secondary: oklch(0.955 0.006 95);
-  --secondary-foreground: oklch(0.24 0.02 265);
-  --muted: oklch(0.955 0.006 95);
-  --muted-foreground: oklch(0.53 0.015 265);
-  --accent: oklch(0.7 0.185 45);
-  --accent-foreground: oklch(0.16 0.02 45);
-  --destructive: oklch(0.58 0.22 25);
-  --destructive-foreground: oklch(0.985 0.003 95);
-  --success: oklch(0.62 0.14 155);
-  --success-foreground: oklch(0.985 0.003 95);
-  --border: oklch(0.905 0.006 95);
-  --input: oklch(0.905 0.006 95);
-  --ring: oklch(0.7 0.185 45);
-  --surface: oklch(0.965 0.005 95);
-  --ink: oklch(0.16 0.015 265);
-  --ink-foreground: oklch(0.985 0.003 95);
-  --chart-1: oklch(0.7 0.185 45);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 95);
-  --sidebar-foreground: oklch(0.19 0.015 265);
-  --sidebar-primary: oklch(0.21 0.02 265);
-  --sidebar-primary-foreground: oklch(0.985 0.003 95);
-  --sidebar-accent: oklch(0.955 0.006 95);
-  --sidebar-accent-foreground: oklch(0.24 0.02 265);
-  --sidebar-border: oklch(0.905 0.006 95);
-  --sidebar-ring: oklch(0.7 0.185 45);
-
-  --gradient-hero: linear-gradient(140deg, oklch(0.16 0.015 265), oklch(0.26 0.045 275) 55%, oklch(0.38 0.09 45));
-  --gradient-accent: linear-gradient(100deg, oklch(0.72 0.18 55), oklch(0.66 0.19 32));
-  --shadow-card: 0 1px 2px oklch(0.19 0.015 265 / 0.05), 0 12px 28px -18px oklch(0.19 0.015 265 / 0.35);
-  --shadow-lift: 0 18px 45px -22px oklch(0.19 0.015 265 / 0.45);
-  --transition-smooth: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  --nav: 72px;
+  --gut: 24px;
+  color-scheme: light;
 }
-
-.dark {
-  --background: oklch(0.15 0.012 265);
-  --foreground: oklch(0.97 0.003 95);
-  --card: oklch(0.2 0.016 265);
-  --card-foreground: oklch(0.97 0.003 95);
-  --popover: oklch(0.2 0.016 265);
-  --popover-foreground: oklch(0.97 0.003 95);
-  --primary: oklch(0.97 0.003 95);
-  --primary-foreground: oklch(0.2 0.016 265);
-  --secondary: oklch(0.26 0.02 265);
-  --secondary-foreground: oklch(0.97 0.003 95);
-  --muted: oklch(0.26 0.02 265);
-  --muted-foreground: oklch(0.72 0.015 265);
-  --accent: oklch(0.72 0.185 45);
-  --accent-foreground: oklch(0.16 0.02 45);
-  --destructive: oklch(0.65 0.2 25);
-  --destructive-foreground: oklch(0.97 0.003 95);
-  --success: oklch(0.68 0.14 155);
-  --success-foreground: oklch(0.15 0.012 265);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.72 0.185 45);
-  --surface: oklch(0.19 0.016 265);
-  --ink: oklch(0.11 0.012 265);
-  --ink-foreground: oklch(0.97 0.003 95);
-  --sidebar: oklch(0.2 0.016 265);
-  --sidebar-foreground: oklch(0.97 0.003 95);
-  --sidebar-primary: oklch(0.72 0.185 45);
-  --sidebar-primary-foreground: oklch(0.16 0.02 45);
-  --sidebar-accent: oklch(0.26 0.02 265);
-  --sidebar-accent-foreground: oklch(0.97 0.003 95);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.72 0.185 45);
+@media (min-width: 768px) {
+  :root { --gut: 40px; }
+}
+@media (min-width: 1280px) {
+  :root { --gut: 80px; }
+}
+@media (max-width: 639px) {
+  :root { --nav: 56px; }
 }
 
 @layer base {
-  * {
-    border-color: var(--color-border);
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-line);
+  }
+
+  html {
+    scroll-padding-top: calc(var(--nav) + 16px);
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+    background-color: var(--color-bg);
+    color: var(--color-ink);
     font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-optical-sizing: auto;
   }
 
+  /* Titulares en 500 y apretados, como en las tiendas de electrónica de referencia */
   h1,
-  h2,
+  h2 {
+    font-weight: 500;
+    text-wrap: balance;
+  }
   h3,
   h4 {
-    font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-ink);
+    color: var(--color-bg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea {
+    caret-color: var(--color-ink);
+  }
+
+  /* Sobre fondos oscuros el anillo usa el acento claro (el tomate se queda en 2,9:1) */
+  .bg-inv-bg :focus-visible {
+    outline-color: var(--color-inv-accent);
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scrollbar-color: var(--color-line-strong) transparent;
   }
 }
 
+/* Contenedor con márgenes iguales a ambos lados */
+@utility wrap {
+  width: 100%;
+  max-width: calc(1280px + 2 * var(--gut));
+  margin-inline: auto;
+  padding-inline: var(--gut);
+}
+
+/* Cifras alineadas para precios y cantidades */
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Enlace de texto: hairline en reposo, una línea que se dibuja en hover */
+@utility link {
+  background-image: linear-gradient(currentColor, currentColor), linear-gradient(var(--color-line), var(--color-line));
+  background-size: 0 1px, 100% 1px;
+  background-position: 0 100%, 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 150ms var(--ease-ui), color 150ms var(--ease-ui);
+  &:hover {
+    background-size: 100% 1px, 100% 1px;
+  }
+}
+
+/* Retícula de puntos (una vez por página como mucho) */
+@utility dot-grid {
+  background-image: radial-gradient(rgb(31 27 24 / 8%) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+@utility dot-grid-inv {
+  background-image: radial-gradient(rgb(248 245 239 / 8%) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ---- Alias del sistema anterior, en versión tranquila ---- */
 @utility surface-card {
   background-color: var(--color-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
-  transition:
-    transform var(--transition-smooth),
-    box-shadow var(--transition-smooth);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
 }
 
 @utility hover-lift {
   transition:
-    transform var(--transition-smooth),
-    box-shadow var(--transition-smooth);
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lift);
+    transform 180ms var(--ease-ui),
+    box-shadow 180ms var(--ease-ui),
+    border-color 180ms var(--ease-ui);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: rgb(31 27 24 / 24%);
+    }
   }
 }
 
-@utility gradient-hero {
-  background-image: var(--gradient-hero);
-}
-
 @utility gradient-accent {
-  background-image: var(--gradient-accent);
+  background-color: var(--color-accent-soft);
 }
 
 @utility animate-rise {
-  animation: rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise 360ms var(--ease-enter) both;
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -209,3 +291,303 @@
   }
 }
 
+/* Paneles (menú móvil, buscador): 200 ms al abrir, sin animación de salida */
+@utility panel-in {
+  animation: panel-in 200ms var(--ease-enter) both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Entrada del hero de la home: una vez, al cargar */
+@utility enter {
+  animation: rise 700ms var(--ease-enter) both;
+}
+
+/* Pulsación: respuesta inmediata al apretar (100-160 ms), siempre con transform */
+@utility press {
+  transition-property: transform, background-color, color, opacity, border-color;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out-strong);
+  &:active:not(:disabled) {
+    transform: scale(0.94);
+    transition-duration: 90ms;
+  }
+}
+
+/* Cambio de icono (lupa ↔ cerrar, menú ↔ cerrar): fundido con escala y un poco de desenfoque
+   para que se lea como un solo icono que se transforma, no como dos que se cruzan. */
+.icon-swap {
+  display: grid;
+  > * {
+    grid-area: 1 / 1;
+    transition:
+      opacity 180ms var(--ease-out-strong),
+      transform 220ms var(--ease-out-strong),
+      filter 180ms var(--ease-out-strong);
+  }
+  > [data-hidden="true"] {
+    opacity: 0;
+    transform: scale(0.8);
+    filter: blur(3px);
+  }
+}
+
+/* Botones de icono (cabecera y resto): al pasar el ratón la píldora de fondo crece desde el centro
+   en vez de encenderse de golpe, y el icono hace un gesto propio de lo que representa. */
+.icon-btn {
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--color-surface);
+    opacity: 0;
+    transform: scale(0.7);
+    transition:
+      transform 220ms var(--ease-out-strong),
+      opacity 160ms var(--ease-out-strong);
+  }
+  &[aria-expanded="true"]::before {
+    opacity: 1;
+    transform: none;
+  }
+  svg {
+    transition: transform 260ms var(--ease-out-strong);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover::before {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Lupa: se inclina como quien mira de cerca */
+  .hm-search:hover svg {
+    transform: rotate(-12deg) scale(1.08);
+  }
+  /* Cesta: se levanta, como al cogerla */
+  .hm-bag:hover svg {
+    transform: translateY(-2px);
+  }
+  /* Cuenta y favoritos: un pequeño latido de escala */
+  .hm-user:hover svg {
+    transform: translateY(-1px) scale(1.06);
+  }
+  .hm-heart:hover svg {
+    transform: scale(1.14);
+  }
+  /* Cerrar sesión: la flecha sale hacia la puerta */
+  .hm-logout:hover svg {
+    transform: translateX(2px);
+  }
+  /* Menú: las líneas se abren a lo ancho */
+  .hm-menu:hover svg {
+    transform: scaleX(1.15);
+  }
+  /* Con el panel abierto, la X no gesticula */
+  .icon-btn[aria-expanded="true"]:hover svg {
+    transform: none;
+  }
+}
+
+/* Enlaces de la cabecera: la línea se dibuja desde la izquierda al entrar y se recoge hacia la
+   derecha al salir, siguiendo al ratón. */
+.nav-link::after {
+  transform-origin: right;
+  transition: transform 260ms var(--ease-out-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover::after {
+    transform-origin: left;
+  }
+}
+
+/* Contador de la cesta: aparece con un pequeño salto cuando cambia */
+@utility badge-pop {
+  animation: badge-pop 240ms var(--ease-out-strong) both;
+}
+
+@keyframes badge-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Titular de la home: cada palabra sube desde su máscara, una vez al cargar (taste: hero entrance).
+   El texto está completo en el DOM: sin JS o con movimiento reducido se ve quieto. */
+.word-mask {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  vertical-align: top;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+  > span {
+    display: inline-block;
+    animation: word-rise 700ms var(--ease-out-strong) both;
+    animation-delay: var(--d, 0ms);
+  }
+}
+
+@keyframes word-rise {
+  from {
+    transform: translateY(108%);
+  }
+}
+
+/* Píldoras de descuento: nunca se parten */
+.tag-off {
+  white-space: nowrap;
+}
+
+/* Lo que acompaña al titular: llega cuando la última palabra va por la mitad */
+@utility enter-after {
+  animation: rise 620ms var(--ease-out-strong) both;
+  animation-delay: var(--d, 420ms);
+}
+
+/* Foto de producto: aparece con un fundido al terminar de cargar (como Nothing), nunca a saltos */
+.product-img {
+  transition:
+    opacity 400ms ease-out,
+    transform 300ms cubic-bezier(0, 0, 0.5, 1);
+  &[data-loaded="false"] {
+    opacity: 0;
+  }
+}
+
+/* Tarjeta con enlace (como la tienda de Apple): crece un 1 % y su sombra se abre al pasar el ratón */
+.lift {
+  transition:
+    transform 300ms cubic-bezier(0, 0, 0.5, 1),
+    box-shadow 300ms cubic-bezier(0, 0, 0.5, 1);
+  @media (hover: hover) and (pointer: fine) {
+    .group:hover > &,
+    &:is(.group):hover {
+      transform: scale(1.01);
+      box-shadow:
+        0 0 0 1px var(--color-line),
+        0 10px 30px -12px rgb(13 42 28 / 18%);
+    }
+  }
+}
+
+/* Fila de productos (como Nothing): al pasar por una tarjeta pequeña, las otras pequeñas bajan un
+   poco el tono. La protagonista nunca se apaga. Al volver hay un pequeño retraso, así cruzar el hueco
+   entre dos tarjetas no hace parpadear la fila. */
+@media (hover: hover) and (pointer: fine) {
+  .rail > li {
+    transition: opacity 260ms var(--ease-out-strong) 90ms;
+  }
+  .rail:has(> li:hover) > li:not(:hover, :first-child) {
+    opacity: 0.72;
+    transition-delay: 0ms;
+  }
+}
+
+/* Accesos rápidos: entrada escalonada tras el titular, solo al cargar */
+@utility stagger-in {
+  animation: rise 520ms var(--ease-out-strong) both;
+  animation-delay: var(--stagger, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Páginas interiores ---- */
+
+/* Campo de texto: ficha blanca con hairline; en foco, anillo de tinta. 16 px para que iOS no amplíe. */
+.field-input {
+  display: block;
+  width: 100%;
+  height: 3rem;
+  padding-inline: 1rem;
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-size: 1rem;
+  box-shadow: inset 0 0 0 1px rgb(13 42 28 / 22%);
+  transition: box-shadow 160ms var(--ease-out-strong);
+  &::placeholder {
+    color: var(--color-muted);
+    opacity: 0.75;
+  }
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--color-ink);
+  }
+  &[aria-invalid="true"] {
+    box-shadow: inset 0 0 0 1px var(--color-error);
+  }
+  &[aria-invalid="true"]:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--color-error);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:focus-visible):not([aria-invalid="true"]) {
+      box-shadow: inset 0 0 0 1px rgb(13 42 28 / 45%);
+    }
+  }
+}
+select.field-input {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%230d2a1c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  cursor: pointer;
+}
+
+/* Filtros en píldora (tienda): la activa en tinta */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 2.5rem;
+  padding-inline: 1.125rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  transition:
+    background-color 160ms var(--ease-out-strong),
+    color 160ms var(--ease-out-strong),
+    box-shadow 160ms var(--ease-out-strong),
+    transform 160ms var(--ease-out-strong);
+  &:active {
+    transform: scale(0.96);
+    transition-duration: 90ms;
+  }
+  &[aria-current="true"] {
+    background: var(--color-ink);
+    color: var(--color-bg);
+    box-shadow: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:not([aria-current="true"]):hover {
+      box-shadow: inset 0 0 0 1px rgb(13 42 28 / 45%);
+    }
+  }
+}

@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Heart, LogOut, Mail, ShoppingBag, User2 } from "lucide-react";
-import { Layout, PageHeader } from "@/components/Layout";
+import { ArrowRight, Heart, LogOut, ShoppingBag, User2 } from "lucide-react";
+import { Layout } from "@/components/Layout";
+import { PageHead } from "@/components/Page";
+import { buttonClass } from "@/components/ui/Button";
 import { Spinner } from "@/components/States";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
@@ -13,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/cuenta")({
       { title: "Mi cuenta | TechUniverse" },
       {
         name: "description",
-        content: "Consulta tus datos de usuario, el estado de tu cesta y tu lista de deseos.",
+        content: "Tus datos, tu cesta y tus favoritos en TechUniverse.",
       },
       { property: "og:title", content: "Mi cuenta | TechUniverse" },
       { property: "og:description", content: "Panel de usuario de TechUniverse." },
@@ -26,79 +28,77 @@ function CuentaPage() {
   const { user, isLoadingUser, signOut } = useAuth();
   const { data: cart } = useCart();
   const { data: wishlist } = useWishlist();
+  const first = user?.name?.trim().split(" ")[0];
+  const units = cart?.cantidad_total ?? 0;
+  const favs = wishlist?.length ?? 0;
+
+  const card =
+    "lift group relative flex min-h-[220px] flex-col justify-between rounded-frame bg-card p-6 ring-1 ring-line md:p-7";
+  const arrow = (
+    <span className="grid size-10 place-items-center rounded-pill bg-surface text-ink transition-colors duration-200 group-hover:bg-ink group-hover:text-card">
+      <ArrowRight className="size-[18px]" strokeWidth={1.5} aria-hidden="true" />
+    </span>
+  );
 
   return (
     <Layout>
-      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-        <PageHeader eyebrow="Panel" title="Mi cuenta" />
+      <PageHead
+        title={first ? `Hola, ${first}.` : "Tu cuenta."}
+        muted="Todo lo tuyo, en un sitio."
+        aside={
+          <button type="button" onClick={() => void signOut()} className={buttonClass("secondary", "md", "hm-logout")}>
+            <LogOut strokeWidth={1.5} /> Cerrar sesión
+          </button>
+        }
+      />
 
+      <div className="wrap pb-6">
         {isLoadingUser && !user ? (
           <Spinner label="Cargando tus datos…" />
         ) : (
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            <div className="surface-card animate-rise p-6 md:col-span-3">
-              <div className="flex flex-wrap items-center gap-4">
-                <span className="gradient-accent inline-flex size-14 items-center justify-center rounded-2xl text-accent-foreground">
-                  <User2 className="size-6" />
-                </span>
-                <div className="flex-1">
-                  <h2 className="font-display text-xl font-bold">{user?.name}</h2>
-                  <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Mail className="size-4" /> {user?.email}
-                  </p>
-                </div>
-                <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium uppercase tracking-wide">
-                  {user?.rol ?? "usuario"}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void signOut()}
-                  className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:border-destructive hover:text-destructive"
-                >
-                  <LogOut className="size-4" /> Cerrar sesión
-                </button>
+          <div className="grid gap-4 md:grid-cols-3 md:gap-5">
+            <Link to="/carrito" className={card}>
+              <div className="flex items-start justify-between gap-4">
+                <ShoppingBag className="size-6" strokeWidth={1.5} aria-hidden="true" />
+                {arrow}
               </div>
-            </div>
-
-            <Link
-              to="/carrito"
-              className="surface-card hover-lift animate-rise flex items-center gap-4 p-6"
-            >
-              <ShoppingBag className="size-6 text-accent" />
               <div>
-                <p className="font-display text-lg font-semibold">
-                  {cart?.cantidad_total ?? 0} artículos
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Total {formatPrice(cart?.precio_total)}
+                <h2 className="text-h2">Cesta</h2>
+                <p className="mt-1 text-muted num">
+                  {units === 0 ? "Vacía" : `${units === 1 ? "1 artículo" : `${units} artículos`} · ${formatPrice(cart?.precio_total)}`}
                 </p>
               </div>
             </Link>
 
-            <Link
-              to="/wishlist"
-              className="surface-card hover-lift animate-rise flex items-center gap-4 p-6"
-            >
-              <Heart className="size-6 text-accent" />
+            <Link to="/wishlist" className={card}>
+              <div className="flex items-start justify-between gap-4">
+                <Heart className="size-6" strokeWidth={1.5} aria-hidden="true" />
+                {arrow}
+              </div>
               <div>
-                <p className="font-display text-lg font-semibold">
-                  {wishlist?.length ?? 0} favoritos
-                </p>
-                <p className="text-sm text-muted-foreground">Tu lista de deseos</p>
+                <h2 className="text-h2">Favoritos</h2>
+                <p className="mt-1 text-muted">{favs === 0 ? "Aún no has guardado nada" : favs === 1 ? "1 producto guardado" : `${favs} productos guardados`}</p>
               </div>
             </Link>
 
-            <Link
-              to="/productos"
-              search={{ categoria: "", buscar: "", orden: "novedad", page: 1 }}
-              className="surface-card hover-lift animate-rise flex items-center gap-4 p-6"
-            >
-              <User2 className="size-6 text-accent" />
+            <section aria-labelledby="datos-titulo" className="flex min-h-[220px] flex-col justify-between rounded-frame bg-surface p-6 md:p-7">
+              <User2 className="size-6" strokeWidth={1.5} aria-hidden="true" />
               <div>
-                <p className="font-display text-lg font-semibold">Seguir comprando</p>
-                <p className="text-sm text-muted-foreground">Explorar el catálogo</p>
+                <h2 id="datos-titulo" className="text-h2">
+                  Tus datos
+                </h2>
+                <dl className="mt-3 grid gap-1 text-[0.9375rem]">
+                  <div className="flex gap-2">
+                    <dt className="sr-only">Nombre</dt>
+                    <dd>{user?.name}</dd>
+                  </div>
+                  <div className="flex gap-2">
+                    <dt className="sr-only">Correo</dt>
+                    <dd className="break-all text-muted">{user?.email}</dd>
+                  </div>
+                </dl>
               </div>
-            </Link>
+            </section>
           </div>
         )}
       </div>
