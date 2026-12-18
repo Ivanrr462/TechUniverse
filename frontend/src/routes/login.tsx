@@ -71,8 +71,8 @@ function LoginPage() {
   return (
     <Layout>
       <AuthShell
-        title="Hola de nuevo."
-        muted="Tu cesta te espera."
+        title="Inicia sesión"
+        muted="Tu cesta te espera"
         lead="Entra con tu correo para ver tu cesta, tus favoritos y tus datos."
         featured={intent?.productId}
         notice={intent && <IntentNotice intent={intent} />}

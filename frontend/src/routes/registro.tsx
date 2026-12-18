@@ -79,15 +79,15 @@ function RegisterPage() {
   const fields = [
     { key: "name" as const, label: "Nombre y apellidos", type: "text", autoComplete: "name" },
     { key: "email" as const, label: "Correo electrónico", type: "email", autoComplete: "email", placeholder: "tu@correo.com" },
-    { key: "password" as const, label: "Contraseña", type: "password", autoComplete: "new-password", hint: "Al menos 8 caracteres." },
+    { key: "password" as const, label: "Contraseña", type: "password", autoComplete: "new-password", hint: "Al menos 8 caracteres" },
     { key: "confirm" as const, label: "Repite la contraseña", type: "password", autoComplete: "new-password" },
   ];
 
   return (
     <Layout>
       <AuthShell
-        title="Crea tu cuenta."
-        muted="En menos de un minuto."
+        title="Crea tu cuenta"
+        muted="En menos de un minuto"
         lead="Con tu cuenta guardas favoritos y mantienes tu cesta entre visitas."
         featured={intent?.productId}
         notice={intent && <IntentNotice intent={intent} />}

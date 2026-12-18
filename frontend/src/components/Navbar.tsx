@@ -93,7 +93,7 @@ export function Navbar() {
   };
 
   const navLink =
-    "nav-link relative py-2 text-[0.8125rem] font-medium uppercase tracking-[0.08em] text-ink/70 transition-colors duration-150 hover:text-ink " +
+    "nav-link relative py-2 text-[0.9375rem] font-medium text-muted transition-colors duration-150 hover:text-ink " +
     "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:origin-left after:scale-x-0 after:bg-ink hover:after:scale-x-100";
 
   return (

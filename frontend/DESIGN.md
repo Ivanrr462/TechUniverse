@@ -1,5 +1,13 @@
 # TechUniverse — Dirección artística v4
 
+> **v5 (unslop, 2026-12-18).** Fondo de papel cálido (`bg #f6f3ed`, `surface #ebe6dc`, `card #fffdf9`),
+> misma tinta verde del logo y el amarillo solo en la etiqueta de descuento, ahora una etiqueta de
+> radio 4 en IBM Plex Mono. Precios, especificaciones y recuentos van en IBM Plex Mono (la etiqueta de
+> la estantería); la interfaz sigue en Mona Sans. Radio por tamaño: etiqueta 4, control y botón 10,
+> panel 12, ficha 16; los botones de icono siguen redondos. Titulares sin punto final, con una línea
+> secundaria debajo en `text-lead`; sin saludos como titular. Menú de la cabecera en minúscula.
+
+
 > **v4 (15-12-2026) sustituye a la v3 en paleta, tipografía, home y fotos.** Donde esta cabecera
 > contradiga a las secciones de abajo, manda esta cabecera.
 

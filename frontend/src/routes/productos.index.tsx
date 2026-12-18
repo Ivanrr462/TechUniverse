@@ -85,9 +85,9 @@ function Catalogo() {
       ? `«${query}» en ${categoryLabel(categoria)}`
       : `Resultados para «${query}»`
     : categoria
-      ? `${categoryLabel(categoria)}.`
-      : "Toda la tienda.";
-  const muted = query || categoria ? undefined : "Por categoría, precio o novedad.";
+      ? categoryLabel(categoria)
+      : "Toda la tienda";
+  const muted = query || categoria ? undefined : "Por categoría, precio o novedad";
   const count = catalog.isLoading
     ? "Cargando productos…"
     : catalog.total === 1
@@ -103,7 +103,7 @@ function Catalogo() {
         <div className="flex flex-col gap-4 border-b border-line pb-6 xl:flex-row xl:items-center xl:justify-between">
           <ul
             aria-label="Categorías"
-            className="-mx-[var(--gut)] flex gap-2 overflow-x-auto px-[var(--gut)] pb-1 [scrollbar-width:none] xl:mx-0 xl:px-0 xl:pb-0"
+            className="-mx-[var(--gut)] flex gap-2 overflow-x-auto px-[var(--gut)] pb-1 [scrollbar-width:none] xl:mx-0 xl:px-0 xl:pb-0 xl:pr-10 xl:[mask-image:linear-gradient(to_right,#000_calc(100%-48px),transparent)]"
           >
             <li className="shrink-0">
               <button type="button" className="chip" aria-pressed={categoria === ""} onClick={() => update({ categoria: "" })}>
@@ -133,7 +133,7 @@ function Catalogo() {
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Buscar"
-                className="field-input rounded-pill pl-11"
+                className="field-input pl-11"
               />
             </label>
             <label className="w-[min(46%,210px)] shrink-0">
@@ -141,7 +141,7 @@ function Catalogo() {
               <select
                 value={orden}
                 onChange={(e) => update({ orden: e.target.value as SortOption })}
-                className="field-input rounded-pill"
+                className="field-input"
               >
                 {ORDENES.map((o) => (
                   <option key={o.value} value={o.value}>

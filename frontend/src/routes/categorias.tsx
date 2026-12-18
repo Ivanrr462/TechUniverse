@@ -60,8 +60,8 @@ function Categorias() {
   return (
     <Layout>
       <PageHead
-        title="Categorías."
-        muted="Elige por dónde empezar."
+        title="Categorías"
+        muted="Elige por dónde empezar"
       />
 
       <div className="wrap pb-6">

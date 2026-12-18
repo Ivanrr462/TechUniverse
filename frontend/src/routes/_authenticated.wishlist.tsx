@@ -30,8 +30,8 @@ function WishlistPage() {
   return (
     <Layout>
       <PageHead
-        title="Favoritos."
-        muted="Lo que te has guardado."
+        title="Favoritos"
+        muted="Lo que te has guardado"
         aside={<p>{isLoading ? "Cargando…" : items.length === 1 ? "1 producto guardado" : `${items.length} productos guardados`}</p>}
       />
       <div className="wrap pb-6">

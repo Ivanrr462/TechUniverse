@@ -48,12 +48,12 @@ function Ofertas() {
     <Layout>
       <header className="wrap pt-8 md:pt-10">
         <div className="flex flex-col gap-6 rounded-frame bg-inv-bg p-7 text-inv-ink md:flex-row md:items-end md:justify-between md:p-12">
-          <h1 className="text-display">
-            <MaskedWords text="Ofertas." />{" "}
-            <span className="text-inv-muted">
-              <MaskedWords text="El descuento ya está en el precio." start={1} />
-            </span>
-          </h1>
+          <div>
+            <h1 className="text-display">
+              <MaskedWords text="Ofertas" />
+            </h1>
+            <p className="enter-after mt-4 text-lead text-inv-muted">El descuento ya está en el precio</p>
+          </div>
           <p aria-live="polite" className="enter-after shrink-0 text-inv-muted md:max-w-[32ch] md:pb-2 md:text-right">
             {catalog.isLoading ? (
               "Buscando descuentos…"

@@ -205,21 +205,21 @@ function Detail({ product }: { product: Producto }) {
           <h1 id="producto-titulo" className="mt-2 text-[clamp(2.25rem,1.5rem+2.4vw,3.5rem)] font-medium leading-[1.05] tracking-[-0.03em]">
             <MaskedWords text={product.nombre} />
           </h1>
-          {spec && <p className="enter-after mt-3 text-muted">{spec}</p>}
+          {spec && <p className="enter-after mt-3 font-mono text-[0.875rem] text-muted">{spec}</p>}
           {specs.length === 0 && product.descripcion && <p className="enter-after mt-4 max-w-[48ch] text-lead text-muted">{product.descripcion}</p>}
 
           <div className="mt-6 rounded-frame bg-card p-5 ring-1 ring-line md:mt-8 md:p-7">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 num">
-              <span className="text-price-xl font-medium">{formatPrice(product.precioDescuento)}</span>
+              <span className="font-mono text-price-xl font-medium">{formatPrice(product.precioDescuento)}</span>
               {hasDiscount && (
                 <>
-                  <span className="text-lg text-muted line-through">{formatPrice(product.precio)}</span>
+                  <span className="font-mono text-lg text-muted line-through">{formatPrice(product.precio)}</span>
                   <DiscountTag value={product.descuento} />
                 </>
               )}
             </div>
             <p className="mt-2 text-sm text-muted">
-              Precio final{hasDiscount ? `, ya con el descuento aplicado` : ""}.
+              Precio final{hasDiscount ? `, ya con el descuento aplicado` : ""}
             </p>
 
             <p className={`mt-5 flex items-center gap-2 text-sm font-medium ${outOfStock ? "text-error" : "text-ink"}`}>
@@ -264,10 +264,10 @@ function Detail({ product }: { product: Producto }) {
                   "Agotado"
                 ) : (
                   // En móvil el botón comparte fila con la cantidad: basta con el verbo.
-                  <>
+                  <span>
                     {justAdded ? "Añadido" : "Añadir"}
                     <span className="max-sm:sr-only"> a la cesta</span>
-                  </>
+                  </span>
                 )}
               </button>
             </div>

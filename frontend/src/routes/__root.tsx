@@ -22,7 +22,7 @@ function NotFoundComponent() {
           <h1 className="text-display">
             <MaskedWords text="Esta página" />{" "}
             <span className="text-muted">
-              <MaskedWords text="no existe." start={2} />
+              <MaskedWords text="no existe" start={2} />
             </span>
           </h1>
           <p className="enter-after mt-6 text-lead text-muted">
@@ -53,9 +53,9 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
       <div className="wrap py-24">
         <div className="max-w-3xl">
           <h1 className="text-display">
-            <MaskedWords text="Algo ha fallado." />{" "}
-            <span className="text-muted">
-              <MaskedWords text="No es culpa tuya." start={2} />
+            <MaskedWords text="Algo ha fallado" />{" "}
+            <span className="block text-muted">
+              <MaskedWords text="No es culpa tuya" start={2} />
             </span>
           </h1>
           <p className="enter-after mt-6 text-lead text-muted">

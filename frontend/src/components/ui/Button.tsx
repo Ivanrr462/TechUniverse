@@ -4,7 +4,7 @@ export type ButtonVariant = "primary" | "secondary" | "danger" | "inverse";
 export type ButtonSize = "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-pill border font-medium whitespace-nowrap select-none " +
+  "inline-flex items-center justify-center gap-2 rounded-control border font-medium whitespace-nowrap select-none " +
   "transition-[background-color,border-color,color,transform] duration-150 ease-ui " +
   "active:scale-[0.97] active:duration-100 " +
   "disabled:pointer-events-none disabled:border-transparent disabled:bg-surface disabled:text-muted " +

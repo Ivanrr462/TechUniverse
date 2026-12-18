@@ -34,8 +34,8 @@ function CarritoPage() {
   return (
     <Layout>
       <PageHead
-        title="Tu cesta."
-        muted={items.length ? "Revisa lo que llevas." : undefined}
+        title="Tu cesta"
+        muted={items.length ? "Revisa lo que llevas" : undefined}
         aside={isLoading ? <p>Cargando…</p> : items.length ? <p>{units === 1 ? "1 artículo" : `${units} artículos`}</p> : undefined}
       />
 
@@ -84,7 +84,7 @@ function CarritoPage() {
                           <Link to="/productos/$id" params={{ id: String(item.id) }} className="line-clamp-2 font-medium text-ink decoration-1 underline-offset-[3px] hover:underline">
                             {item.nombre}
                           </Link>
-                          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted num">
+                          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.8125rem] text-muted num">
                             {formatPrice(item.precioDescuento)} / ud.
                             {discounted && <DiscountTag value={item.descuento} />}
                           </p>
@@ -110,7 +110,7 @@ function CarritoPage() {
                           onDec={() => update.mutate({ id: item.id, cantidad: item.cantidad - 1 })}
                           onInc={() => update.mutate({ id: item.id, cantidad: item.cantidad + 1 })}
                         />
-                        <span className="text-lg font-medium num">{formatPrice(item.subtotal)}</span>
+                        <span className="font-mono text-lg font-medium num">{formatPrice(item.subtotal)}</span>
                       </div>
                     </div>
                   </li>
@@ -130,15 +130,15 @@ function CarritoPage() {
                 {saved > 0 && (
                   <div className="flex justify-between gap-4">
                     <dt className="text-muted">Te ahorras</dt>
-                    <dd className="num">−{formatPrice(saved)}</dd>
+                    <dd className="font-mono num">−{formatPrice(saved)}</dd>
                   </div>
                 )}
                 <div className="mt-2 flex items-end justify-between gap-4 border-t border-line pt-5">
                   <dt className="text-muted">Total</dt>
-                  <dd className="text-price-xl font-medium num">{formatPrice(cart?.precio_total)}</dd>
+                  <dd className="font-mono text-price-xl font-medium num">{formatPrice(cart?.precio_total)}</dd>
                 </div>
               </dl>
-              <p className="mt-2 text-sm text-muted">Precio final, con 2 años de garantía oficial.</p>
+              <p className="mt-2 text-sm text-muted">Precio final, con 2 años de garantía oficial</p>
               <button type="button" disabled aria-describedby="pago-nota" className={buttonClass("primary", "lg", "mt-7 w-full")}>
                 Finalizar compra
               </button>

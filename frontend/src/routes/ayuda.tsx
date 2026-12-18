@@ -31,8 +31,8 @@ function Ayuda() {
   return (
     <Layout>
       <PageHead
-        title="Ayuda."
-        muted="Tu cuenta, la garantía, las devoluciones y cómo hablar con nosotros."
+        title="Ayuda"
+        muted="Tu cuenta, la garantía, las devoluciones y cómo hablar con nosotros"
         aside={
           <nav aria-label="En esta página">
             <ul className="flex flex-wrap gap-2 md:justify-end">

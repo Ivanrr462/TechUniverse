@@ -88,7 +88,7 @@ export function ProductCard({ product, wishlisted, compact = false, sizes, eager
           className="[@media(hover:hover)]:group-hover:scale-[1.02]"
         />
         {hasDiscount && !outOfStock && (
-          <span className="tag-off absolute left-4 top-4 rounded-pill bg-highlight px-2.5 py-0.5 text-label font-semibold text-highlight-ink num">−{product.descuento} %</span>
+          <span className="tag-off absolute left-4 top-4 rounded-xs bg-highlight px-1.5 py-0.5 font-mono text-label font-medium text-highlight-ink num">−{product.descuento} %</span>
         )}
         {outOfStock && <span className="absolute left-4 top-4 text-label font-medium text-muted">Agotado</span>}
       </div>
@@ -104,12 +104,12 @@ export function ProductCard({ product, wishlisted, compact = false, sizes, eager
             {product.nombre}
           </Link>
         </h3>
-        {meta && <p className="line-clamp-1 text-label text-muted">{meta}</p>}
+        {meta && <p className="line-clamp-1 font-mono text-[0.75rem] leading-5 text-muted">{meta}</p>}
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-1">
           <p className="flex flex-wrap items-baseline gap-x-2 num">
-            <span className="text-base font-medium text-ink">{formatPrice(product.precioDescuento)}</span>
-            {hasDiscount && <span className="text-sm text-muted line-through">{formatPrice(product.precio)}</span>}
+            <span className="font-mono text-base font-medium text-ink">{formatPrice(product.precioDescuento)}</span>
+            {hasDiscount && <span className="font-mono text-sm text-muted line-through">{formatPrice(product.precio)}</span>}
           </p>
           <button
             type="button"
