@@ -516,7 +516,8 @@
   }
 }
 
-/* ---- Páginas interiores ---- */
+/* ---- Páginas interiores (en la capa de componentes: las utilidades de Tailwind pueden ajustarlas) ---- */
+@layer components {
 
 /* Campo de texto: ficha blanca con hairline; en foco, anillo de tinta. 16 px para que iOS no amplíe. */
 .field-input {
@@ -528,11 +529,11 @@
   background: var(--color-card);
   color: var(--color-ink);
   font-size: 1rem;
-  box-shadow: inset 0 0 0 1px rgb(13 42 28 / 22%);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
   transition: box-shadow 160ms var(--ease-out-strong);
   &::placeholder {
     color: var(--color-muted);
-    opacity: 0.75;
+    opacity: 1;
   }
   &:focus-visible {
     outline: none;
@@ -546,7 +547,7 @@
   }
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:focus-visible):not([aria-invalid="true"]) {
-      box-shadow: inset 0 0 0 1px rgb(13 42 28 / 45%);
+      box-shadow: inset 0 0 0 1px var(--color-ink);
     }
   }
 }
@@ -563,7 +564,7 @@ select.field-input {
 .chip {
   display: inline-flex;
   align-items: center;
-  height: 2.5rem;
+  height: 2.75rem;
   padding-inline: 1.125rem;
   border-radius: var(--radius-pill);
   background: var(--color-card);
@@ -580,14 +581,16 @@ select.field-input {
     transform: scale(0.96);
     transition-duration: 90ms;
   }
-  &[aria-current="true"] {
+  &[aria-pressed="true"] {
     background: var(--color-ink);
     color: var(--color-bg);
     box-shadow: none;
   }
   @media (hover: hover) and (pointer: fine) {
-    &:not([aria-current="true"]):hover {
+    &:not([aria-pressed="true"]):hover {
       box-shadow: inset 0 0 0 1px rgb(13 42 28 / 45%);
     }
   }
+}
+
 }

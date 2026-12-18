@@ -6,7 +6,6 @@ import {
   Headphones,
   Laptop,
   Package,
-  Refrigerator,
   Smartphone,
   Tablet,
   Tv,
@@ -78,7 +77,6 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   tablets: Tablet,
   audio: Headphones,
   televisores: Tv,
-  electrodomesticos: Refrigerator,
   fotografia: Camera,
   accesorios: Cable,
   videojuegos: Gamepad2,
@@ -99,20 +97,34 @@ export function categoryIcon(nombre?: string | null): LucideIcon {
 /** Nombres de categoría con sus tildes (la API los guarda sin ellas). */
 const CATEGORY_LABELS: Record<string, string> = {
   portatiles: "Portátiles",
-  electrodomesticos: "Electrodomésticos",
   fotografia: "Fotografía",
 };
+
+/** Categorías que ya no se venden: no aparecen en ninguna parte de la tienda. */
+const RETIRED = new Set(["electrodomesticos"]);
+
+export function isRetiredCategory(nombre?: string | null) {
+  return Boolean(nombre && RETIRED.has(slug(nombre)));
+}
 
 export function categoryLabel(nombre?: string | null) {
   if (!nombre) return "";
   return CATEGORY_LABELS[slug(nombre)] ?? nombre;
 }
 
-/** "256GB/512GB" → "256 GB"; "6.7 pulgadas" → "6,7"". */
+/** Unidades separadas y coma decimal: "6.7 pulgadas" → "6,7 pulgadas", "12MP" → "12 MP". */
+export function formatSpec(value: string) {
+  return value
+    .replace(/(\d)(GB|TB|MB|MP|Hz|W|mAh|mm|g)\b/g, "$1 $2")
+    .replace(/(\d)\.(\d)/g, "$1,$2")
+    .replace(/\s*\/\s*/g, " / ")
+    .trim();
+}
+
+/** Versión corta para la línea técnica: "256GB/512GB" → "256 GB"; "6.7 pulgadas" → "6,7"". */
 function tidySpec(value: string) {
-  let v = value.split("/")[0].trim();
-  v = v.replace(/(\d)(GB|TB|MB|MP|Hz|W|mAh)\b/g, "$1 $2");
-  v = v.replace(/(\d+)\.(\d+) pulgadas/, "$1,$2\"").replace(/(\d+) pulgadas/, "$1\"");
+  let v = formatSpec(value.split("/")[0]);
+  v = v.replace(/(\d+(?:,\d+)?) pulgadas/, "$1\"");
   v = v.replace(/\s*\(.*?\)/, "");
   return v;
 }

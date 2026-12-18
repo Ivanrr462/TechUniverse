@@ -25,12 +25,13 @@ interface Props {
   index?: number;
 }
 
-/** Línea técnica; si el producto no trae especificaciones, su stock. */
+/** Línea técnica: solo especificaciones, para que las tarjetas se comparen dato a dato. El stock
+ *  aparece únicamente cuando quedan pocas unidades, y entonces es un aviso. */
 function metaLine(product: Producto) {
   const spec = specLine(product);
   if (spec) return spec;
-  if (product.stock <= 0) return null;
-  return product.stock <= 5 ? `Últimas ${product.stock} unidades` : `${product.stock} en stock`;
+  if (product.stock > 0 && product.stock <= 5) return `Últimas ${product.stock} unidades`;
+  return null;
 }
 
 export function ProductCard({ product, wishlisted, compact = false, sizes, eager, fill = false, pad = "p-[11%]" }: Props) {

@@ -45,8 +45,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
 /** Botón cuadrado de 44 px con un icono de 20 px. Siempre con aria-label. */
 export function iconButtonClass(extra = "") {
+  // Si quien llama oculta el botón en algún tamaño ("hidden sm:inline-grid"), es quien pone el display:
+  // un inline-grid fijo aquí ganaría a ese hidden y el botón no se ocultaría nunca.
+  const display = /(^|\s)hidden(\s|$)/.test(extra) ? "" : "inline-grid ";
   return (
-    "relative inline-grid size-11 shrink-0 place-items-center rounded-pill text-ink " +
+    "relative " + display + "size-11 shrink-0 place-items-center rounded-pill text-ink " +
     "press icon-btn " +
     "disabled:pointer-events-none disabled:text-muted [&_svg]:size-5 " +
     extra

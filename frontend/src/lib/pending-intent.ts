@@ -15,6 +15,18 @@ export interface PendingIntent {
   productName: string;
   /** Ruta desde la que salió, para devolverle allí. */
   returnTo: string;
+  /** Unidades elegidas en la ficha (1 si no se indica). */
+  cantidad?: number;
+}
+
+/** Lee la acción pendiente sin consumirla, para contarle al cliente qué va a pasar. */
+export function peekPendingIntent(): PendingIntent | null {
+  try {
+    const raw = sessionStorage.getItem(KEY);
+    return raw ? (JSON.parse(raw) as PendingIntent) : null;
+  } catch {
+    return null;
+  }
 }
 
 const KEY = "techuniverse_pending_intent";
@@ -46,7 +58,7 @@ export async function completePendingIntent(queryClient: QueryClient): Promise<s
   if (!intent) return null;
   try {
     if (intent.action === "cesta") {
-      await addToCart(intent.productId, 1);
+      await addToCart(intent.productId, Math.max(1, intent.cantidad ?? 1));
       await queryClient.invalidateQueries({ queryKey: ["cesta"] });
       toast.success(`${intent.productName} está en tu cesta`);
     } else {
@@ -58,4 +70,25 @@ export async function completePendingIntent(queryClient: QueryClient): Promise<s
     toast.error(getApiErrorMessage(error, `No hemos podido añadir ${intent.productName}. Inténtalo de nuevo.`));
   }
   return intent.returnTo || "/";
+}
+
+const RETURN_KEY = "techuniverse_return_to";
+
+/** Página privada que pidió iniciar sesión (cesta, cuenta, favoritos), para volver a ella. */
+export function saveReturnTo(path: string) {
+  try {
+    sessionStorage.setItem(RETURN_KEY, path);
+  } catch {
+    // sin sessionStorage: se vuelve a la cuenta
+  }
+}
+
+export function takeReturnTo(): string | null {
+  try {
+    const path = sessionStorage.getItem(RETURN_KEY);
+    sessionStorage.removeItem(RETURN_KEY);
+    return path;
+  } catch {
+    return null;
+  }
 }

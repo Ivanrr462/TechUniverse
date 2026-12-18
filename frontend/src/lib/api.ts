@@ -58,7 +58,11 @@ export function getApiErrorMessage(error: unknown, fallback = "Algo ha salido ma
       | { message?: string; mensaje?: string; errors?: Record<string, string[]> }
       | undefined;
     const firstValidation = data?.errors ? Object.values(data.errors)[0]?.[0] : undefined;
-    return firstValidation ?? data?.mensaje ?? data?.message ?? error.message ?? fallback;
+    if (firstValidation ?? data?.mensaje) return (firstValidation ?? data?.mensaje) as string;
+    // Sin respuesta: no hay conexión. Nunca se enseña el mensaje técnico de axios (está en inglés).
+    if (!error.response) return "No hemos podido conectar con la tienda. Comprueba tu conexión y vuelve a intentarlo.";
+    if (error.response.status === 404) return fallback;
+    return data?.message && !/^(Request|Network|The |Unauthenticated|Server)/.test(data.message) ? data.message : fallback;
   }
   if (error instanceof Error) return error.message;
   return fallback;

@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ArrowRight, Check, ChevronRight, Heart, Loader2, RotateCcw, ShieldCheck, ShoppingBag } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Heart, Loader2, RotateCcw, SearchX, ShieldCheck, ShoppingBag } from "lucide-react";
 import { Layout } from "@/components/Layout";
 import { ProductCard } from "@/components/ProductCard";
-import { ErrorState, GRID } from "@/components/States";
+import axios from "axios";
+import { EmptyState, ErrorState, GRID } from "@/components/States";
+import { NotFoundError } from "@/services/products.service";
 import { DiscountTag, MaskedWords, QtyStepper, SHOP_ALL } from "@/components/Page";
 import { buttonClass } from "@/components/ui/Button";
 import { ProductImage } from "@/components/ui/ProductImage";
@@ -12,7 +14,7 @@ import { useCartActions } from "@/hooks/useCart";
 import { useWishlist, useWishlistActions } from "@/hooks/useWishlist";
 import { useAuthStore } from "@/store/auth.store";
 import { formatPrice } from "@/lib/format";
-import { categoryLabel, specLine } from "@/lib/product-media";
+import { categoryLabel, specLine, formatSpec } from "@/lib/product-media";
 import { savePendingIntent } from "@/lib/pending-intent";
 import { getApiErrorMessage } from "@/lib/api";
 import type { Producto } from "@/types";
@@ -42,7 +44,8 @@ function DetalleProducto() {
 
   useEffect(() => {
     if (product) document.title = `${product.nombre} | TechUniverse`;
-  }, [product]);
+    else if (isError) document.title = "Producto no encontrado | TechUniverse";
+  }, [product, isError]);
 
   if (isLoading) {
     return (
@@ -53,14 +56,33 @@ function DetalleProducto() {
   }
 
   if (isError || !product) {
+    const retired = error instanceof NotFoundError;
+    const missing = retired || (axios.isAxiosError(error) && error.response?.status === 404);
     return (
       <Layout>
         <div className="wrap py-16">
-          <ErrorState
-            title="No encontramos este producto"
-            message={getApiErrorMessage(error, "Puede que ya no esté a la venta. Vuelve a intentarlo o mira el resto de la tienda.")}
-            onRetry={() => refetch()}
-          />
+          {missing ? (
+            <EmptyState
+              icon={<SearchX />}
+              title={retired ? "Este producto ya no está a la venta" : "No encontramos este producto"}
+              description={
+                retired
+                  ? "Lo hemos retirado del catálogo. En la tienda tienes el resto de productos."
+                  : "Puede que el enlace esté mal escrito o sea antiguo. Búscalo en la tienda por su nombre."
+              }
+              action={
+                <Link to="/productos" search={SHOP_ALL} className={buttonClass("primary")}>
+                  Ver la tienda
+                </Link>
+              }
+            />
+          ) : (
+            <ErrorState
+              title="No hemos podido cargar este producto"
+              message={getApiErrorMessage(error, "Vuelve a intentarlo en unos segundos.")}
+              onRetry={() => refetch()}
+            />
+          )}
         </div>
       </Layout>
     );
@@ -98,7 +120,13 @@ function Detail({ product }: { product: Producto }) {
 
   // Sin sesión: se guarda lo que quería hacer y se completa al volver del login.
   const toLogin = (action: "cesta" | "favoritos") => {
-    savePendingIntent({ action, productId: product.id, productName: product.nombre, returnTo: href });
+    savePendingIntent({
+      action,
+      productId: product.id,
+      productName: product.nombre,
+      returnTo: href,
+      cantidad: action === "cesta" ? cantidad : undefined,
+    });
     navigate({ to: "/login" });
   };
 
@@ -147,9 +175,9 @@ function Detail({ product }: { product: Producto }) {
         </nav>
       </div>
 
-      <section className="wrap mt-6 grid gap-8 md:mt-8 lg:grid-cols-12 lg:gap-12" aria-labelledby="producto-titulo">
-        <div className="lg:col-span-7">
-          <div className="relative aspect-square overflow-hidden rounded-frame bg-card ring-1 ring-line lg:sticky lg:top-[calc(var(--nav)+24px)]">
+      <section className="wrap mt-4 grid gap-6 md:mt-8 md:gap-8 lg:grid-cols-12 lg:gap-12" aria-labelledby="producto-titulo">
+        <div className="min-w-0 lg:col-span-7">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-frame bg-card ring-1 ring-line sm:aspect-square lg:sticky lg:top-[calc(var(--nav)+24px)]">
             <ProductImage
               product={product}
               alt={product.nombre}
@@ -158,18 +186,29 @@ function Detail({ product }: { product: Producto }) {
               pad="p-[9%]"
               iconClassName="size-16"
             />
-            {hasDiscount && !outOfStock && <DiscountTag value={product.descuento} className="absolute left-5 top-5 md:left-7 md:top-7" />}
+          <button
+            type="button"
+            onClick={handleWish}
+            disabled={addWish.isPending || removeWish.isPending}
+            aria-pressed={wishlisted}
+            aria-label={wishlisted ? "Quitar de favoritos" : "Guardar en favoritos"}
+            title={wishlisted ? "Quitar de favoritos" : "Guardar en favoritos"}
+            className="press hm-heart absolute right-3 top-3 z-[2] inline-grid size-12 shrink-0 place-items-center rounded-pill bg-card text-ink ring-1 ring-line md:right-5 md:top-5 disabled:opacity-60 [@media(hover:hover)]:hover:bg-ink [@media(hover:hover)]:hover:text-card [&_svg]:size-5"
+          >
+            <Heart strokeWidth={1.5} className={`transition-transform duration-200 ${wishlisted ? "fill-current" : ""}`} />
+          </button>
           </div>
         </div>
 
-        <div className="lg:col-span-5 lg:pt-4">
+        <div className="min-w-0 lg:col-span-5 lg:pt-4">
           {categoria && <p className="text-label text-muted">{categoryLabel(categoria)}</p>}
           <h1 id="producto-titulo" className="mt-2 text-[clamp(2.25rem,1.5rem+2.4vw,3.5rem)] font-medium leading-[1.05] tracking-[-0.03em]">
             <MaskedWords text={product.nombre} />
           </h1>
           {spec && <p className="enter-after mt-3 text-muted">{spec}</p>}
+          {specs.length === 0 && product.descripcion && <p className="enter-after mt-4 max-w-[48ch] text-lead text-muted">{product.descripcion}</p>}
 
-          <div className="enter-after mt-8 rounded-frame bg-card p-6 ring-1 ring-line md:p-7">
+          <div className="mt-6 rounded-frame bg-card p-5 ring-1 ring-line md:mt-8 md:p-7">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 num">
               <span className="text-price-xl font-medium">{formatPrice(product.precioDescuento)}</span>
               {hasDiscount && (
@@ -191,7 +230,7 @@ function Detail({ product }: { product: Producto }) {
               {stockText}
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex items-center gap-3">
               {!outOfStock && (
                 <QtyStepper
                   size="lg"
@@ -207,7 +246,8 @@ function Detail({ product }: { product: Producto }) {
                 type="button"
                 disabled={outOfStock || addCart.isPending}
                 onClick={handleAdd}
-                className={buttonClass("primary", "lg", "min-w-[200px] flex-1")}
+                aria-label={isAuthenticated || outOfStock ? undefined : `Inicia sesión para añadir ${product.nombre} a la cesta`}
+                className={buttonClass("primary", "lg", "min-w-0 flex-1")}
               >
                 <span className="icon-swap" aria-hidden="true">
                   <span data-hidden={addCart.isPending || justAdded}>
@@ -220,23 +260,20 @@ function Detail({ product }: { product: Producto }) {
                     <Check strokeWidth={1.5} />
                   </span>
                 </span>
-                {outOfStock ? "Agotado" : justAdded ? "Añadido a la cesta" : "Añadir a la cesta"}
-              </button>
-              <button
-                type="button"
-                onClick={handleWish}
-                disabled={addWish.isPending || removeWish.isPending}
-                aria-pressed={wishlisted}
-                aria-label={wishlisted ? "Quitar de favoritos" : "Guardar en favoritos"}
-                title={wishlisted ? "Quitar de favoritos" : "Guardar en favoritos"}
-                className="press hm-heart inline-grid size-12 shrink-0 place-items-center rounded-pill bg-surface text-ink disabled:opacity-60 [@media(hover:hover)]:hover:bg-ink [@media(hover:hover)]:hover:text-card [&_svg]:size-5"
-              >
-                <Heart strokeWidth={1.5} className={`transition-transform duration-200 ${wishlisted ? "fill-current" : ""}`} />
+                {outOfStock ? (
+                  "Agotado"
+                ) : (
+                  // En móvil el botón comparte fila con la cantidad: basta con el verbo.
+                  <>
+                    {justAdded ? "Añadido" : "Añadir"}
+                    <span className="max-sm:sr-only"> a la cesta</span>
+                  </>
+                )}
               </button>
             </div>
           </div>
 
-          <ul className="enter-after mt-6 grid gap-3 text-sm">
+          <ul className="mt-6 grid gap-3 text-sm">
             <li className="flex items-center gap-3">
               <ShieldCheck className="size-5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span>
@@ -259,7 +296,7 @@ function Detail({ product }: { product: Producto }) {
         </div>
       </section>
 
-      {(product.descripcion || specs.length > 0) && (
+      {specs.length > 0 && (
         <section className="wrap mt-16 border-t border-line pt-14 md:mt-24 md:pt-20" aria-labelledby="ficha-titulo">
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
             <h2 id="ficha-titulo" className="text-h1 lg:col-span-4">
@@ -272,7 +309,7 @@ function Detail({ product }: { product: Producto }) {
                   {specs.map((s) => (
                     <div key={s.nombre} className="flex items-baseline justify-between gap-6 border-b border-line py-4">
                       <dt className="text-muted">{s.nombre}</dt>
-                      <dd className="text-right font-medium">{s.valor}</dd>
+                      <dd className="text-right font-medium">{formatSpec(s.valor)}</dd>
                     </div>
                   ))}
                 </dl>

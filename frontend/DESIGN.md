@@ -15,12 +15,13 @@
   GSMArena), tablets de frente, portátiles abiertos de frente, teles de frente, cámaras de frente,
   auriculares en 3/4, juegos con la portada de frente (fotos de estudio de Coolblue). Archivos
   `public/products/of-<id>.webp`. Algunas son del modelo más cercano a la venta (p. ej. MacBook
-  Pro M5 por M3 Max, AirPods Pro 3 por Pro 2). Electrodomésticos y los productos fuera de las
-  secciones siguen con los recortes de la v3.
+  Pro M5 por M3 Max, AirPods Pro 3 por Pro 2). Los productos fuera de las
+  secciones siguen con los recortes de la v3. Electrodomésticos ya no se vende: el frontend oculta la
+  categoría y sus productos (`isRetiredCategory`) y sus fotos se han borrado.
 - **Home estilo tienda Apple**: cabecera "Tienda." con la frase en gris, accesos a cada sección
   con su producto, y una sección por categoría (Smartphones, Portátiles, Tablets, Audio,
   Televisores, Fotografía, Videojuegos, Accesorios), cada una con su protagonista en tarjeta
-  grande (con su ficha resumida) y una fila desplazable cuyas tarjetas igualan su alto; cierra una franja oscura de Ofertas con el número de rebajas y el descuento máximo. Electrodomésticos no tiene sección (sin fotos oficiales): su acceso lleva a la categoría. Las
+  grande (con su ficha resumida) y una fila desplazable cuyas tarjetas igualan su alto; cierra una franja oscura de Ofertas con el número de rebajas y el descuento máximo. Las
   secciones y sus productos están en `SHELVES` (`src/routes/index.tsx`).
 
 ---

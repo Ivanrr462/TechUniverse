@@ -14,7 +14,7 @@ export function MaskedWords({ text, start = 0 }: { text: string; start?: number 
   const words = text.split(" ");
   return (
     <>
-      <span className="sr-only">{text}</span>
+      <span className="sr-only select-none">{text}</span>
       <span aria-hidden="true">
         {words.map((w, i) => (
           <span key={i}>
@@ -37,12 +37,15 @@ export function PageHead({
   aside,
   children,
   size = "display",
+  animate = true,
 }: {
   title: string;
   muted?: string;
   aside?: ReactNode;
   children?: ReactNode;
   size?: "display" | "h1";
+  /** Sin animación cuando el título cambia mientras se escribe (resultados de búsqueda). */
+  animate?: boolean;
 }) {
   const words = title.split(" ").length;
   return (
@@ -53,13 +56,11 @@ export function PageHead({
             size === "display" ? "text-display" : "text-[clamp(2.25rem,1.5rem+2.4vw,3.5rem)] leading-[1.05] tracking-[-0.03em]"
           }`}
         >
-          <MaskedWords text={title} />
+          {animate ? <MaskedWords text={title} /> : title}
           {muted && (
             <>
               {" "}
-              <span className="text-muted">
-                <MaskedWords text={muted} start={words} />
-              </span>
+              <span className="text-muted">{animate ? <MaskedWords text={muted} start={words} /> : muted}</span>
             </>
           )}
         </h1>
@@ -97,7 +98,7 @@ export function Field({
         {...input}
       />
       {error ? (
-        <p id={`${id}-error`} className="mt-2 text-sm text-error">
+        <p id={`${id}-error`} role="alert" className="mt-2 text-sm text-error">
           {error}
         </p>
       ) : (
@@ -133,12 +134,12 @@ export function QtyStepper({
 }) {
   const btn =
     "press inline-grid place-items-center rounded-pill text-ink disabled:text-muted/60 [@media(hover:hover)]:enabled:hover:bg-card " +
-    (size === "lg" ? "size-10" : "size-9");
+    "size-11";
   return (
     <div
       role="group"
       aria-label={label}
-      className={`inline-flex items-center gap-1 rounded-pill bg-surface p-1 ${size === "lg" ? "h-12" : "h-11"}`}
+      className={`inline-flex h-12 items-center rounded-pill bg-surface p-0.5 ${size === "lg" ? "gap-1" : ""}`}
     >
       <button type="button" aria-label="Quitar una unidad" disabled={decDisabled} onClick={onDec} className={btn}>
         <Minus className="size-4" strokeWidth={1.5} />
@@ -177,13 +178,20 @@ export function AuthShell({
   lead,
   children,
   footer,
+  notice,
+  featured,
 }: {
   title: string;
   muted: string;
   lead: string;
   children: ReactNode;
   footer: ReactNode;
+  /** Aviso de lo que se completará al entrar (p. ej. el producto que iba a añadir). */
+  notice?: ReactNode;
+  /** Producto que encabeza el escaparate: el que el cliente estaba mirando. */
+  featured?: number;
 }) {
+  const showcase = featured ? [featured, ...SHOWCASE.filter((id) => id !== featured)].slice(0, 4) : SHOWCASE;
   return (
     <div className="wrap grid gap-12 pb-10 pt-12 md:pt-16 lg:grid-cols-12 lg:items-stretch lg:gap-16">
       <div className="lg:col-span-5 lg:py-6">
@@ -194,12 +202,17 @@ export function AuthShell({
           </span>
         </h1>
         <p className="enter-after mt-5 max-w-[42ch] text-muted">{lead}</p>
+        {notice && (
+          <div role="status" className="enter-after mt-6 flex max-w-md items-center gap-3 rounded-panel bg-card p-4 text-[0.9375rem] ring-1 ring-line">
+            {notice}
+          </div>
+        )}
         <div className="enter-after mt-10 max-w-md">{children}</div>
         <div className="enter-after mt-8 max-w-md border-t border-line pt-6 text-muted">{footer}</div>
       </div>
       <div aria-hidden="true" className="hidden lg:col-span-7 lg:block">
         <div className="grid h-full min-h-[560px] grid-cols-2 grid-rows-2 rounded-frame bg-card ring-1 ring-line">
-          {SHOWCASE.map((id, i) => (
+          {showcase.map((id, i) => (
             <div
               key={id}
               className="stagger-in relative"

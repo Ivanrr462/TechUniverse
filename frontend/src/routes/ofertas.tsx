@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Tag } from "lucide-react";
 import { Layout } from "@/components/Layout";
@@ -7,11 +7,14 @@ import { buttonClass } from "@/components/ui/Button";
 import { ProductCard } from "@/components/ProductCard";
 import { Pagination } from "@/components/Pagination";
 import { EmptyState, ErrorState, GRID, ProductGridSkeleton } from "@/components/States";
-import { useCatalog } from "@/hooks/useProducts";
+import { useCatalog, useProducts } from "@/hooks/useProducts";
 import { useWishlist } from "@/hooks/useWishlist";
 import { getApiErrorMessage } from "@/lib/api";
 
 export const Route = createFileRoute("/ofertas")({
+  // La página va en la URL: volver atrás o recargar no te devuelve a la primera.
+  validateSearch: (search: Record<string, unknown>): { page?: number } =>
+    Number(search.page) > 1 ? { page: Number(search.page) } : {},
   head: () => ({
     meta: [
       { title: "Ofertas y descuentos | TechUniverse" },
@@ -31,10 +34,13 @@ export const Route = createFileRoute("/ofertas")({
 });
 
 function Ofertas() {
-  const [page, setPage] = useState(1);
-  const catalog = useCatalog({ orden: "precio_desc", page, soloOfertas: true, pageSize: 12 });
-  const all = useCatalog({ orden: "precio_desc", page: 1, soloOfertas: true, pageSize: 999 });
-  const max = all.items.reduce((m, p) => Math.max(m, p.descuento), 0);
+  const page = Route.useSearch().page ?? 1;
+  const navigate = Route.useNavigate();
+  const setPage = (p: number) => navigate({ search: p > 1 ? { page: p } : {} });
+  const catalog = useCatalog({ orden: "descuento", page, soloOfertas: true, pageSize: 12 });
+  const { data: products } = useProducts();
+  const max = (products ?? []).reduce((m, p) => Math.max(m, p.descuento), 0);
+  const results = useRef<HTMLDivElement>(null);
   const { data: wishlist } = useWishlist();
   const wishIds = new Set((wishlist ?? []).map((p) => p.id));
 
@@ -65,7 +71,8 @@ function Ofertas() {
         </div>
       </header>
 
-      <div className="wrap pb-6 pt-10 md:pt-14">
+      <div ref={results} tabIndex={-1} className="wrap pb-6 pt-10 outline-none md:pt-14">
+        <h2 className="sr-only">Productos rebajados</h2>
         {catalog.isLoading ? (
           <ProductGridSkeleton count={12} />
         ) : catalog.isError ? (
@@ -95,6 +102,7 @@ function Ofertas() {
                 setPage(p);
                 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
                 window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+                results.current?.focus({ preventScroll: true });
               }}
             />
           </>

@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { completePendingIntent } from "@/lib/pending-intent";
+import { completePendingIntent, peekPendingIntent, takeReturnTo } from "@/lib/pending-intent";
+import { IntentNotice } from "@/components/IntentNotice";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Layout } from "@/components/Layout";
 import { AuthShell, Field } from "@/components/Page";
 import { buttonClass } from "@/components/ui/Button";
 import { useAuth } from "@/hooks/useAuth";
+import { useGuestOnly } from "@/hooks/useGuestOnly";
 import { getApiErrorMessage } from "@/lib/api";
 
 export const Route = createFileRoute("/registro")({
@@ -34,6 +36,8 @@ function RegisterPage() {
   const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
+  const submitting = useGuestOnly();
+  const [intent] = useState(() => peekPendingIntent());
 
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -45,12 +49,15 @@ function RegisterPage() {
     if (form.password.length < 8) next.password = "Usa al menos 8 caracteres";
     if (form.password !== form.confirm) next.confirm = "Las contraseñas no coinciden";
     setErrors(next);
-    return Object.keys(next).length === 0;
+    const first = Object.keys(next)[0];
+    if (first) document.getElementById(first)?.focus();
+    return !first;
   };
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
+    submitting.current = true;
     setLoading(true);
     try {
       await signUp({
@@ -59,7 +66,7 @@ function RegisterPage() {
         password: form.password,
         password_confirmation: form.confirm,
       });
-      const returnTo = await completePendingIntent(queryClient);
+      const returnTo = (await completePendingIntent(queryClient)) ?? takeReturnTo();
       if (returnTo) router.history.push(returnTo);
       else navigate({ to: "/cuenta" });
     } catch (error) {
@@ -81,7 +88,9 @@ function RegisterPage() {
       <AuthShell
         title="Crea tu cuenta."
         muted="En menos de un minuto."
-        lead="Con tu cuenta guardas favoritos, mantienes tu cesta entre visitas y compras más rápido."
+        lead="Con tu cuenta guardas favoritos y mantienes tu cesta entre visitas."
+        featured={intent?.productId}
+        notice={intent && <IntentNotice intent={intent} />}
         footer={
           <p>
             ¿Ya tienes cuenta?{" "}

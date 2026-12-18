@@ -38,9 +38,19 @@ export function useCartActions() {
   });
 
   const remove = useMutation({
-    mutationFn: (id: number) => removeCartItem(id),
-    onSuccess: () => {
-      toast.success("Producto eliminado de la cesta");
+    mutationFn: (item: { id: number; cantidad?: number; nombre?: string }) => removeCartItem(item.id),
+    onSuccess: (_data, item) => {
+      // Quitar es un toque: se puede deshacer desde el aviso, con las mismas unidades.
+      toast(`${item.nombre ?? "Producto"} quitado de la cesta`, {
+        action: {
+          label: "Deshacer",
+          onClick: () => {
+            addToCart(item.id, item.cantidad ?? 1)
+              .then(invalidate)
+              .catch((e) => toast.error(getApiErrorMessage(e, "No se pudo volver a añadir")));
+          },
+        },
+      });
       invalidate();
     },
     onError: (e) => toast.error(getApiErrorMessage(e, "No se pudo eliminar el producto")),
