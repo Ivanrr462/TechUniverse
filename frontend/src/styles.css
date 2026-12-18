@@ -2,9 +2,10 @@
 @source "../src";
 
 /*
- * TechUniverse v4: sistema visual (ver DESIGN.md).
- * Gris claro y blanco, tinta verde casi negra, un amarillo solo para descuentos, Mona Sans,
- * productos con fotos oficiales sobre fichas blancas, botones píldora.
+ * TechUniverse v5: sistema visual (ver DESIGN.md).
+ * Papel cálido y fichas blancas, tinta verde casi negra (la del logo), un amarillo solo para la
+ * etiqueta de descuento. Mona Sans para la interfaz e IBM Plex Mono para lo que se mide: precios,
+ * especificaciones y recuentos, como en la etiqueta de una estantería. Radio según el tamaño.
  *
  * Los nombres antiguos (background, foreground, primary, secondary, accent, surface-card,
  * hover-lift…) se mantienen como alias del nuevo sistema mientras se rediseñan el resto de
@@ -31,15 +32,50 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* IBM Plex Mono: cifras, precios y fichas técnicas */
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-500-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF;
+}
+
 @theme {
   /* Neutros */
-  --color-bg: #f7f7f7;
-  --color-surface: #ebebeb;
-  --color-card: #ffffff;
+  /* Papel cálido, casi blanco: el producto manda, el fondo no se lee como color */
+  --color-bg: #f6f3ed;
+  --color-surface: #ebe6dc;
+  --color-card: #fffdf9;
   --color-ink: #0d2a1c;
-  --color-muted: #56615b;
-  --color-line: rgb(13 42 28 / 10%);
-  --color-line-strong: #8a938e;
+  --color-muted: #595d54;
+  --color-line: rgb(13 42 28 / 9%);
+  --color-line-strong: #8b8a80;
 
   /* Acento */
   --color-accent: #0d2a1c;
@@ -53,10 +89,10 @@
   /* Inverso */
   --color-inv-bg: #0d2a1c;
   --color-inv-surface: #1b3a2b;
-  --color-inv-ink: #f7f7f7;
+  --color-inv-ink: #f6f3ed;
   --color-inv-muted: #a3b0a8;
   --color-inv-accent: #f6e016;
-  --color-inv-line: rgb(247 247 247 / 14%);
+  --color-inv-line: rgb(246 243 237 / 14%);
 
   /* Semánticos */
   --color-success: #1d6b45;
@@ -87,12 +123,12 @@
   /* Tipografía */
   --font-sans: "Mona Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Mona Sans", ui-sans-serif, system-ui, sans-serif;
-  /* Sin monoespaciada en la tienda: el alias apunta a la sans (las cifras van tabulares con .num) */
-  --font-mono: "Mona Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Lo que se mide (precios, fichas, recuentos) va en mono, como una etiqueta impresa */
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --text-display: clamp(2.75rem, 1.6rem + 3.6vw, 4.75rem);
   --text-display--line-height: 1.02;
-  --text-display--letter-spacing: -0.04em;
+  --text-display--letter-spacing: -0.03em;
   --text-h1: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
   --text-h1--line-height: 1.1;
   --text-h1--letter-spacing: -0.02em;
@@ -109,13 +145,14 @@
   --text-label--line-height: 1.4;
   --text-price-xl: clamp(2rem, 1.7rem + 1.1vw, 2.5rem);
   --text-price-xl--line-height: 1;
-  --text-price-xl--letter-spacing: -0.02em;
+  --text-price-xl--letter-spacing: -0.01em;
 
   /* Radios */
+  /* Radio por tamaño: etiqueta 4, control 10, panel 12, ficha 16 */
   --radius-xs: 4px;
-  --radius-control: 8px;
-  --radius-panel: 16px;
-  --radius-frame: 24px;
+  --radius-control: 10px;
+  --radius-panel: 12px;
+  --radius-frame: 16px;
   --radius-pill: 999px;
 
   /* Sombras */
@@ -516,7 +553,8 @@
   }
 }
 
-/* ---- Páginas interiores ---- */
+/* ---- Páginas interiores (en la capa de componentes: las utilidades de Tailwind pueden ajustarlas) ---- */
+@layer components {
 
 /* Campo de texto: ficha blanca con hairline; en foco, anillo de tinta. 16 px para que iOS no amplíe. */
 .field-input {
@@ -528,11 +566,11 @@
   background: var(--color-card);
   color: var(--color-ink);
   font-size: 1rem;
-  box-shadow: inset 0 0 0 1px rgb(13 42 28 / 22%);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
   transition: box-shadow 160ms var(--ease-out-strong);
   &::placeholder {
     color: var(--color-muted);
-    opacity: 0.75;
+    opacity: 1;
   }
   &:focus-visible {
     outline: none;
@@ -546,7 +584,7 @@
   }
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:focus-visible):not([aria-invalid="true"]) {
-      box-shadow: inset 0 0 0 1px rgb(13 42 28 / 45%);
+      box-shadow: inset 0 0 0 1px var(--color-ink);
     }
   }
 }
@@ -559,13 +597,13 @@ select.field-input {
   cursor: pointer;
 }
 
-/* Filtros en píldora (tienda): la activa en tinta */
+/* Filtros (tienda): radio de control, el activo en tinta */
 .chip {
   display: inline-flex;
   align-items: center;
-  height: 2.5rem;
+  height: 2.75rem;
   padding-inline: 1.125rem;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: var(--color-card);
   box-shadow: inset 0 0 0 1px var(--color-line);
   color: var(--color-ink);
@@ -580,14 +618,16 @@ select.field-input {
     transform: scale(0.96);
     transition-duration: 90ms;
   }
-  &[aria-current="true"] {
+  &[aria-pressed="true"] {
     background: var(--color-ink);
     color: var(--color-bg);
     box-shadow: none;
   }
   @media (hover: hover) and (pointer: fine) {
-    &:not([aria-current="true"]):hover {
+    &:not([aria-pressed="true"]):hover {
       box-shadow: inset 0 0 0 1px rgb(13 42 28 / 45%);
     }
   }
+}
+
 }

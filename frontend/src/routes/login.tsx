@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { completePendingIntent } from "@/lib/pending-intent";
+import { completePendingIntent, peekPendingIntent, takeReturnTo } from "@/lib/pending-intent";
+import { IntentNotice } from "@/components/IntentNotice";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Layout } from "@/components/Layout";
 import { AuthShell, Field } from "@/components/Page";
 import { buttonClass } from "@/components/ui/Button";
 import { useAuth } from "@/hooks/useAuth";
+import { useGuestOnly } from "@/hooks/useGuestOnly";
 import { getApiErrorMessage } from "@/lib/api";
 
 export const Route = createFileRoute("/login")({
@@ -34,22 +36,29 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
+  const submitting = useGuestOnly();
+
+  const [intent] = useState(() => peekPendingIntent());
 
   const validate = () => {
     const next: Record<string, string> = {};
-    if (!/^\S+@\S+\.\S+$/.test(email)) next.email = "Escribe un correo válido, como nombre@correo.com";
-    if (password.length < 6) next.password = "La contraseña tiene al menos 6 caracteres";
+    if (!email.trim()) next.email = "Escribe tu correo electrónico";
+    else if (!/^\S+@\S+\.\S+$/.test(email)) next.email = "Escribe un correo válido, como nombre@correo.com";
+    if (!password) next.password = "Escribe tu contraseña";
     setErrors(next);
-    return Object.keys(next).length === 0;
+    const first = Object.keys(next)[0];
+    if (first) document.getElementById(first)?.focus();
+    return !first;
   };
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
+    submitting.current = true;
     setLoading(true);
     try {
       await signIn({ email, password });
-      const returnTo = await completePendingIntent(queryClient);
+      const returnTo = (await completePendingIntent(queryClient)) ?? takeReturnTo();
       if (returnTo) router.history.push(returnTo);
       else navigate({ to: "/cuenta" });
     } catch (error) {
@@ -62,9 +71,11 @@ function LoginPage() {
   return (
     <Layout>
       <AuthShell
-        title="Hola de nuevo."
-        muted="Tu cesta te espera."
-        lead="Entra con tu correo para ver tu cesta, tus favoritos y terminar tu compra."
+        title="Inicia sesión"
+        muted="Tu cesta te espera"
+        lead="Entra con tu correo para ver tu cesta, tus favoritos y tus datos."
+        featured={intent?.productId}
+        notice={intent && <IntentNotice intent={intent} />}
         footer={
           <p>
             ¿Es tu primera vez?{" "}

@@ -30,8 +30,8 @@ function WishlistPage() {
   return (
     <Layout>
       <PageHead
-        title="Favoritos."
-        muted="Lo que te has guardado."
+        title="Favoritos"
+        muted="Lo que te has guardado"
         aside={<p>{isLoading ? "Cargando…" : items.length === 1 ? "1 producto guardado" : `${items.length} productos guardados`}</p>}
       />
       <div className="wrap pb-6">
@@ -51,11 +51,14 @@ function WishlistPage() {
             }
           />
         ) : (
-          <div className={GRID}>
-            {items.map((p, i) => (
-              <ProductCard key={p.id} product={p} wishlisted eager={i < 4} sizes="(min-width: 1024px) 300px, (min-width: 768px) 33vw, 50vw" />
-            ))}
-          </div>
+          <>
+            <h2 className="sr-only">Productos guardados</h2>
+            <div className={GRID}>
+              {items.map((p, i) => (
+                <ProductCard key={p.id} product={p} wishlisted eager={i < 4} sizes="(min-width: 1024px) 300px, (min-width: 768px) 33vw, 50vw" />
+              ))}
+            </div>
+          </>
         )}
       </div>
     </Layout>

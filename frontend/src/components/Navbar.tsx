@@ -93,7 +93,7 @@ export function Navbar() {
   };
 
   const navLink =
-    "nav-link relative py-2 text-[0.8125rem] font-medium uppercase tracking-[0.08em] text-ink/70 transition-colors duration-150 hover:text-ink " +
+    "nav-link relative py-2 text-[0.9375rem] font-medium text-muted transition-colors duration-150 hover:text-ink " +
     "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:origin-left after:scale-x-0 after:bg-ink hover:after:scale-x-100";
 
   return (
@@ -118,6 +118,7 @@ export function Navbar() {
                 to={item.to}
                 search={"search" in item ? item.search : undefined}
                 className={navLink}
+                activeOptions={{ includeSearch: false }}
                 activeProps={{ className: "text-ink! after:scale-x-100!", "aria-current": "page" }}
               >
                 {item.label}
@@ -167,14 +168,6 @@ export function Navbar() {
                 <Link to="/cuenta" aria-label="Mi cuenta" className={iconButtonClass("hm-user hidden sm:inline-grid")}>
                   <User strokeWidth={1.5} />
                 </Link>
-                <button
-                  type="button"
-                  aria-label="Cerrar sesión"
-                  onClick={() => void signOut()}
-                  className={iconButtonClass("hm-logout hidden lg:inline-grid")}
-                >
-                  <LogOut strokeWidth={1.5} />
-                </button>
               </>
             ) : (
               <Link to="/login" aria-label="Iniciar sesión" className={iconButtonClass("hm-user hidden sm:inline-grid")}>
@@ -242,6 +235,7 @@ export function Navbar() {
                 search={"search" in item ? item.search : undefined}
                 style={{ "--stagger": `${60 + i * 40}ms` } as CSSProperties}
                 className="stagger-in flex h-14 items-center border-b border-line text-h3"
+                activeOptions={{ includeSearch: false }}
                 activeProps={{ className: "text-accent", "aria-current": "page" }}
               >
                 {item.label}
@@ -274,7 +268,7 @@ export function Navbar() {
             <div className="mt-8 flex flex-col gap-3">
               {isAuthenticated ? (
                 <>
-                  <p className="font-mono text-label text-muted">{user?.name}</p>
+                  <p className="text-label text-muted">{user?.name}</p>
                   <Link to="/cuenta" className={buttonClass("secondary", "lg")}>
                     <User strokeWidth={1.5} /> Mi cuenta
                   </Link>

@@ -4,7 +4,7 @@ export type ButtonVariant = "primary" | "secondary" | "danger" | "inverse";
 export type ButtonSize = "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-pill border font-medium whitespace-nowrap select-none " +
+  "inline-flex items-center justify-center gap-2 rounded-control border font-medium whitespace-nowrap select-none " +
   "transition-[background-color,border-color,color,transform] duration-150 ease-ui " +
   "active:scale-[0.97] active:duration-100 " +
   "disabled:pointer-events-none disabled:border-transparent disabled:bg-surface disabled:text-muted " +
@@ -45,8 +45,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
 /** Botón cuadrado de 44 px con un icono de 20 px. Siempre con aria-label. */
 export function iconButtonClass(extra = "") {
+  // Si quien llama oculta el botón en algún tamaño ("hidden sm:inline-grid"), es quien pone el display:
+  // un inline-grid fijo aquí ganaría a ese hidden y el botón no se ocultaría nunca.
+  const display = /(^|\s)hidden(\s|$)/.test(extra) ? "" : "inline-grid ";
   return (
-    "relative inline-grid size-11 shrink-0 place-items-center rounded-pill text-ink " +
+    "relative " + display + "size-11 shrink-0 place-items-center rounded-pill text-ink " +
     "press icon-btn " +
     "disabled:pointer-events-none disabled:text-muted [&_svg]:size-5 " +
     extra

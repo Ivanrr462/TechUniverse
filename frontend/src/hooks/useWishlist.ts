@@ -35,8 +35,18 @@ export function useWishlistActions() {
 
   const remove = useMutation({
     mutationFn: (id: number) => removeFromWishlist(id),
-    onSuccess: () => {
-      toast.success("Quitado de favoritos");
+    onSuccess: (_data, id) => {
+      // Igual que en la cesta: quitar es un toque, así que se puede deshacer.
+      toast("Quitado de favoritos", {
+        action: {
+          label: "Deshacer",
+          onClick: () => {
+            addToWishlist(id)
+              .then(invalidate)
+              .catch((e) => toast.error(getApiErrorMessage(e, "No se ha podido volver a guardar")));
+          },
+        },
+      });
       invalidate();
     },
     onError: (e) => toast.error(getApiErrorMessage(e, "No se ha podido quitar de favoritos")),

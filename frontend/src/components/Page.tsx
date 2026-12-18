@@ -14,7 +14,7 @@ export function MaskedWords({ text, start = 0 }: { text: string; start?: number 
   const words = text.split(" ");
   return (
     <>
-      <span className="sr-only">{text}</span>
+      <span className="sr-only select-none">{text}</span>
       <span aria-hidden="true">
         {words.map((w, i) => (
           <span key={i}>
@@ -37,34 +37,32 @@ export function PageHead({
   aside,
   children,
   size = "display",
+  animate = true,
 }: {
   title: string;
   muted?: string;
   aside?: ReactNode;
   children?: ReactNode;
   size?: "display" | "h1";
+  /** Sin animación cuando el título cambia mientras se escribe (resultados de búsqueda). */
+  animate?: boolean;
 }) {
-  const words = title.split(" ").length;
   return (
     <header className="wrap pb-10 pt-12 md:pb-14 md:pt-16">
       <div className="grid gap-6 md:grid-cols-12 md:items-end">
-        <h1
-          className={`max-w-[19ch] md:col-span-8 ${
-            size === "display" ? "text-display" : "text-[clamp(2.25rem,1.5rem+2.4vw,3.5rem)] leading-[1.05] tracking-[-0.03em]"
-          }`}
-        >
-          <MaskedWords text={title} />
-          {muted && (
-            <>
-              {" "}
-              <span className="text-muted">
-                <MaskedWords text={muted} start={words} />
-              </span>
-            </>
-          )}
-        </h1>
+        {/* Titular sin punto final y, debajo, una sola línea que dice qué hay en la página */}
+        <div className="md:col-span-8">
+          <h1
+            className={`max-w-[19ch] ${
+              size === "display" ? "text-display" : "text-[clamp(2.25rem,1.5rem+2.4vw,3.5rem)] leading-[1.05] tracking-[-0.03em]"
+            }`}
+          >
+            {animate ? <MaskedWords text={title} /> : title}
+          </h1>
+          {muted && <p className={`mt-4 max-w-[40ch] text-lead text-muted ${animate ? "enter-after" : ""}`}>{muted}</p>}
+        </div>
         {aside && (
-          <div aria-live="polite" className="enter-after text-muted md:col-span-4 md:pb-3">
+          <div aria-live="polite" className="enter-after text-muted md:col-span-4 md:pb-1 md:text-right">
             {aside}
           </div>
         )}
@@ -97,7 +95,7 @@ export function Field({
         {...input}
       />
       {error ? (
-        <p id={`${id}-error`} className="mt-2 text-sm text-error">
+        <p id={`${id}-error`} role="alert" className="mt-2 text-sm text-error">
           {error}
         </p>
       ) : (
@@ -132,18 +130,18 @@ export function QtyStepper({
   size?: "md" | "lg";
 }) {
   const btn =
-    "press inline-grid place-items-center rounded-pill text-ink disabled:text-muted/60 [@media(hover:hover)]:enabled:hover:bg-card " +
-    (size === "lg" ? "size-10" : "size-9");
+    "press inline-grid place-items-center rounded-[8px] text-ink disabled:text-muted/60 [@media(hover:hover)]:enabled:hover:bg-card " +
+    "size-11";
   return (
     <div
       role="group"
       aria-label={label}
-      className={`inline-flex items-center gap-1 rounded-pill bg-surface p-1 ${size === "lg" ? "h-12" : "h-11"}`}
+      className={`inline-flex h-12 items-center rounded-control bg-surface p-0.5 ${size === "lg" ? "gap-1" : ""}`}
     >
       <button type="button" aria-label="Quitar una unidad" disabled={decDisabled} onClick={onDec} className={btn}>
         <Minus className="size-4" strokeWidth={1.5} />
       </button>
-      <span className="grid w-8 place-items-center text-[0.9375rem] font-medium num" aria-live="polite">
+      <span className="grid w-8 place-items-center font-mono text-[0.9375rem] font-medium num" aria-live="polite">
         {pending ? <Loader2 className="size-4 animate-spin text-muted" strokeWidth={1.5} /> : value}
       </span>
       <button type="button" aria-label="Añadir una unidad" disabled={incDisabled} onClick={onInc} className={btn}>
@@ -157,7 +155,7 @@ export function QtyStepper({
 export function DiscountTag({ value, className = "" }: { value: number; className?: string }) {
   return (
     <span
-      className={`tag-off rounded-pill bg-highlight px-2.5 py-0.5 text-label font-semibold text-highlight-ink num ${className}`}
+      className={`tag-off rounded-xs bg-highlight px-1.5 py-0.5 font-mono text-label font-medium text-highlight-ink num ${className}`}
     >
       −{value}
       {" "}%
@@ -177,29 +175,39 @@ export function AuthShell({
   lead,
   children,
   footer,
+  notice,
+  featured,
 }: {
   title: string;
   muted: string;
   lead: string;
   children: ReactNode;
   footer: ReactNode;
+  /** Aviso de lo que se completará al entrar (p. ej. el producto que iba a añadir). */
+  notice?: ReactNode;
+  /** Producto que encabeza el escaparate: el que el cliente estaba mirando. */
+  featured?: number;
 }) {
+  const showcase = featured ? [featured, ...SHOWCASE.filter((id) => id !== featured)].slice(0, 4) : SHOWCASE;
   return (
     <div className="wrap grid gap-12 pb-10 pt-12 md:pt-16 lg:grid-cols-12 lg:items-stretch lg:gap-16">
       <div className="lg:col-span-5 lg:py-6">
         <h1 className="text-[clamp(2.5rem,1.6rem+2.8vw,4rem)] leading-[1.03] tracking-[-0.035em]">
-          <MaskedWords text={title} />{" "}
-          <span className="text-muted">
-            <MaskedWords text={muted} start={title.split(" ").length} />
-          </span>
+          <MaskedWords text={title} />
         </h1>
-        <p className="enter-after mt-5 max-w-[42ch] text-muted">{lead}</p>
+        <p className="enter-after mt-4 text-lead text-ink">{muted}</p>
+        <p className="enter-after mt-3 max-w-[42ch] text-muted">{lead}</p>
+        {notice && (
+          <div role="status" className="enter-after mt-6 flex max-w-md items-center gap-3 rounded-panel bg-card p-4 text-[0.9375rem] ring-1 ring-line">
+            {notice}
+          </div>
+        )}
         <div className="enter-after mt-10 max-w-md">{children}</div>
         <div className="enter-after mt-8 max-w-md border-t border-line pt-6 text-muted">{footer}</div>
       </div>
       <div aria-hidden="true" className="hidden lg:col-span-7 lg:block">
         <div className="grid h-full min-h-[560px] grid-cols-2 grid-rows-2 rounded-frame bg-card ring-1 ring-line">
-          {SHOWCASE.map((id, i) => (
+          {showcase.map((id, i) => (
             <div
               key={id}
               className="stagger-in relative"

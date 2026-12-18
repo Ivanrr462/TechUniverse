@@ -160,9 +160,9 @@ function StoreHeader({
     <section aria-labelledby="tienda-titulo" className="wrap pt-12 md:pt-20">
       <div className="grid gap-5 md:grid-cols-12 md:items-end">
         <h1 id="tienda-titulo" className="max-w-[19ch] text-display md:col-span-8">
-          <MaskedWords text="Tu próximo equipo te espera." />{" "}
-          <span className="text-muted">
-            <MaskedWords text="Al precio final, sin letra pequeña." start={5} />
+          <MaskedWords text="Tu próximo equipo te espera" />{" "}
+          <span className="block text-muted">
+            <MaskedWords text="Al precio final, sin letra pequeña" start={5} />
           </span>
         </h1>
         <div aria-live="polite" className="enter-after md:col-span-4 md:pb-3">
@@ -320,6 +320,7 @@ function Shelf({ id, title, link, children }: { id: string; title: string; link:
 /** El protagonista de la sección: tarjeta grande con foto oficial, su ficha resumida y una acción. */
 function Lead({ product, eager }: { product: Producto; eager?: boolean }) {
   const hasDiscount = product.descuento > 0;
+  const specIsData = Boolean(specLine(product));
   const spec = specLine(product) ?? firstSentence(product.descripcion);
   return (
     <li className="w-[min(84vw,600px)] shrink-0 snap-start md:w-[calc(60%-10px)] lg:w-[calc(50%-10px)]">
@@ -334,14 +335,14 @@ function Lead({ product, eager }: { product: Producto; eager?: boolean }) {
               {product.nombre}
             </Link>
           </h3>
-          {spec && <p className="mt-1 line-clamp-1 text-sm text-muted">{spec}</p>}
+          {spec && <p className={`mt-1 line-clamp-1 text-muted ${specIsData ? "font-mono text-[0.8125rem]" : "text-sm"}`}>{spec}</p>}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 num">
-              <span className="text-lg">{formatPrice(product.precioDescuento)}</span>
+              <span className="font-mono text-lg font-medium">{formatPrice(product.precioDescuento)}</span>
               {hasDiscount && (
                 <>
-                  <span className="text-muted line-through">{formatPrice(product.precio)}</span>
-                  <span className="tag-off rounded-pill bg-highlight px-2.5 py-0.5 text-label font-semibold text-highlight-ink">
+                  <span className="font-mono text-muted line-through">{formatPrice(product.precio)}</span>
+                  <span className="tag-off rounded-xs bg-highlight px-1.5 py-0.5 font-mono text-label font-medium text-highlight-ink">
                     −{product.descuento}{"\u00a0"}%
                   </span>
                 </>
@@ -391,7 +392,7 @@ function DealsBand({ count, max }: { count: number; max: number }) {
             </h2>
             <p className="mt-3 max-w-[36ch] text-inv-muted">
               {count === 1 ? "1 producto rebajado" : `${count} productos rebajados`}, hasta un{" "}
-              <span className="tag-off rounded-pill bg-highlight px-2 py-0.5 font-semibold text-highlight-ink num">−{max}{"\u00a0"}%</span>.
+              <span className="tag-off rounded-xs bg-highlight px-1.5 py-0.5 font-mono text-label font-medium text-highlight-ink num">−{max}{"\u00a0"}%</span>.
               El descuento ya está aplicado en el precio.
             </p>
           </div>

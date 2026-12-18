@@ -82,9 +82,9 @@
     "h": 791
   },
   "16": {
-    "src": "/products/30.webp",
-    "w": 900,
-    "h": 594,
+    "src": "/products/of-2.webp",
+    "w": 801,
+    "h": 1000,
     "standin": true
   },
   "17": {
@@ -161,11 +161,6 @@
     "w": 491,
     "h": 900,
     "standin": true
-  },
-  "30": {
-    "src": "/products/30.webp",
-    "w": 900,
-    "h": 594
   },
   "31": {
     "src": "/products/of-31.webp",
@@ -838,84 +833,6 @@
     "h": 552,
     "standin": true
   },
-  "150": {
-    "src": "/products/tipo-fridge--2.webp",
-    "w": 358,
-    "h": 900,
-    "standin": true
-  },
-  "151": {
-    "src": "/products/tipo-washer--3.webp",
-    "w": 587,
-    "h": 900,
-    "standin": true
-  },
-  "153": {
-    "src": "/products/tipo-dishwasher--0.webp",
-    "w": 503,
-    "h": 900,
-    "standin": true
-  },
-  "154": {
-    "src": "/products/154.webp",
-    "w": 900,
-    "h": 453,
-    "standin": true
-  },
-  "155": {
-    "src": "/products/tipo-washer--2.webp",
-    "w": 776,
-    "h": 900,
-    "standin": true
-  },
-  "156": {
-    "src": "/products/tipo-fridge--2.webp",
-    "w": 358,
-    "h": 900,
-    "standin": true
-  },
-  "157": {
-    "src": "/products/tipo-washer--3.webp",
-    "w": 587,
-    "h": 900,
-    "standin": true
-  },
-  "160": {
-    "src": "/products/tipo-fan--1.webp",
-    "w": 696,
-    "h": 537,
-    "standin": true
-  },
-  "162": {
-    "src": "/products/tipo-heater--1.webp",
-    "w": 793,
-    "h": 900,
-    "standin": true
-  },
-  "164": {
-    "src": "/products/tipo-vacuum--2.webp",
-    "w": 425,
-    "h": 900,
-    "standin": true
-  },
-  "175": {
-    "src": "/products/tipo-fridge--2.webp",
-    "w": 358,
-    "h": 900,
-    "standin": true
-  },
-  "176": {
-    "src": "/products/tipo-washer--2.webp",
-    "w": 776,
-    "h": 900,
-    "standin": true
-  },
-  "177": {
-    "src": "/products/177.webp",
-    "w": 783,
-    "h": 551,
-    "standin": true
-  },
   "180": {
     "src": "/products/of-180.webp",
     "w": 1000,
@@ -1077,12 +994,6 @@
     "src": "/products/of-209.webp",
     "w": 1000,
     "h": 648
-  },
-  "213": {
-    "src": "/products/30.webp",
-    "w": 900,
-    "h": 594,
-    "standin": true
   },
   "240": {
     "src": "/products/of-240.webp",

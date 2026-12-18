@@ -16,6 +16,7 @@ export const Route = createFileRoute("/ayuda")({
 });
 
 const SECTIONS = [
+  { id: "compra", label: "Cuenta y cesta" },
   { id: "garantia", label: "Garantía" },
   { id: "devoluciones", label: "Devoluciones" },
   { id: "contacto", label: "Contacto" },
@@ -30,8 +31,8 @@ function Ayuda() {
   return (
     <Layout>
       <PageHead
-        title="Ayuda."
-        muted="Garantía, devoluciones y cómo hablar con nosotros."
+        title="Ayuda"
+        muted="Tu cuenta, la garantía, las devoluciones y cómo hablar con nosotros"
         aside={
           <nav aria-label="En esta página">
             <ul className="flex flex-wrap gap-2 md:justify-end">
@@ -48,6 +49,22 @@ function Ayuda() {
       />
 
       <div className="wrap pb-6">
+        <section id="compra" aria-labelledby="compra-titulo" className={block}>
+          <h2 id="compra-titulo" className={h2}>
+            Cuenta, cesta y pago
+          </h2>
+          <div className={body}>
+            <p>
+              Con una cuenta guardas tus favoritos y tu cesta se mantiene entre visitas y dispositivos.
+              Los precios que ves ya llevan el descuento aplicado: es lo que pagas.
+            </p>
+            <p className="text-muted">
+              El pago online aún no está disponible. Puedes preparar tu cesta ahora; en cuanto se pueda
+              pagar, la tendrás lista tal y como la dejaste.
+            </p>
+          </div>
+        </section>
+
         <section id="garantia" aria-labelledby="garantia-titulo" className={block}>
           <h2 id="garantia-titulo" className={h2}>
             Garantía oficial de 2 años

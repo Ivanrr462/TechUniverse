@@ -60,9 +60,8 @@ function Categorias() {
   return (
     <Layout>
       <PageHead
-        title="Categorías."
-        muted="Elige por dónde empezar."
-        aside={<p>{categoriesQuery.isLoading ? "Cargando…" : `${categories.length} categorías y ${products.length} productos`}</p>}
+        title="Categorías"
+        muted="Elige por dónde empezar"
       />
 
       <div className="wrap pb-6">

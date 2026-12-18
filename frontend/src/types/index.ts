@@ -67,4 +67,4 @@ export interface Cart {
   cantidad_total: number;
 }
 
-export type SortOption = "novedad" | "precio_asc" | "precio_desc";
+export type SortOption = "novedad" | "precio_asc" | "precio_desc" | "descuento";

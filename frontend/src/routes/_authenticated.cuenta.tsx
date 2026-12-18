@@ -28,7 +28,6 @@ function CuentaPage() {
   const { user, isLoadingUser, signOut } = useAuth();
   const { data: cart } = useCart();
   const { data: wishlist } = useWishlist();
-  const first = user?.name?.trim().split(" ")[0];
   const units = cart?.cantidad_total ?? 0;
   const favs = wishlist?.length ?? 0;
 
@@ -43,8 +42,8 @@ function CuentaPage() {
   return (
     <Layout>
       <PageHead
-        title={first ? `Hola, ${first}.` : "Tu cuenta."}
-        muted="Todo lo tuyo, en un sitio."
+        title="Tu cuenta"
+        muted="Todo lo tuyo, en un sitio"
         aside={
           <button type="button" onClick={() => void signOut()} className={buttonClass("secondary", "md", "hm-logout")}>
             <LogOut strokeWidth={1.5} /> Cerrar sesión

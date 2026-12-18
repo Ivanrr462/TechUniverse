@@ -4,7 +4,7 @@ import { Layout } from "@/components/Layout";
 import { DiscountTag, PageHead, QtyStepper, SHOP_ALL } from "@/components/Page";
 import { buttonClass } from "@/components/ui/Button";
 import { ProductImage } from "@/components/ui/ProductImage";
-import { EmptyState, ErrorState, Spinner } from "@/components/States";
+import { EmptyState, ErrorState } from "@/components/States";
 import { useCart, useCartActions } from "@/hooks/useCart";
 import { formatPrice } from "@/lib/format";
 import { getApiErrorMessage } from "@/lib/api";
@@ -34,14 +34,21 @@ function CarritoPage() {
   return (
     <Layout>
       <PageHead
-        title="Tu cesta."
-        muted={items.length ? "Revisa y termina tu compra." : undefined}
+        title="Tu cesta"
+        muted={items.length ? "Revisa lo que llevas" : undefined}
         aside={isLoading ? <p>Cargando…</p> : items.length ? <p>{units === 1 ? "1 artículo" : `${units} artículos`}</p> : undefined}
       />
 
       <div className="wrap pb-6">
         {isLoading ? (
-          <Spinner label="Cargando tu cesta…" />
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-10" aria-hidden="true">
+            <div className="grid gap-4 lg:col-span-8">
+              {[0, 1].map((i) => (
+                <div key={i} className="h-[152px] animate-pulse rounded-frame bg-card ring-1 ring-line" />
+              ))}
+            </div>
+            <div className="h-72 animate-pulse rounded-frame bg-card ring-1 ring-line lg:col-span-4" />
+          </div>
         ) : isError ? (
           <ErrorState title="No se ha podido cargar tu cesta" message={getApiErrorMessage(error)} onRetry={() => refetch()} />
         ) : items.length === 0 ? (
@@ -57,7 +64,7 @@ function CarritoPage() {
           />
         ) : (
           <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-            <ul className="grid gap-4 lg:col-span-8">
+            <ul className="grid content-start gap-4 lg:col-span-8">
               {items.map((item) => {
                 const discounted = item.descuento > 0;
                 return (
@@ -77,7 +84,7 @@ function CarritoPage() {
                           <Link to="/productos/$id" params={{ id: String(item.id) }} className="line-clamp-2 font-medium text-ink decoration-1 underline-offset-[3px] hover:underline">
                             {item.nombre}
                           </Link>
-                          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted num">
+                          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.8125rem] text-muted num">
                             {formatPrice(item.precioDescuento)} / ud.
                             {discounted && <DiscountTag value={item.descuento} />}
                           </p>
@@ -86,9 +93,9 @@ function CarritoPage() {
                           type="button"
                           aria-label={`Quitar ${item.nombre} de la cesta`}
                           title="Quitar de la cesta"
-                          onClick={() => remove.mutate(item.id)}
+                          onClick={() => remove.mutate({ id: item.id, cantidad: item.cantidad, nombre: item.nombre })}
                           disabled={remove.isPending}
-                          className="press -mr-2 -mt-2 inline-grid size-10 shrink-0 place-items-center rounded-pill text-muted disabled:opacity-50 [@media(hover:hover)]:hover:bg-surface [@media(hover:hover)]:hover:text-error"
+                          className="press -mr-2.5 -mt-2.5 inline-grid size-11 shrink-0 place-items-center rounded-pill text-muted disabled:opacity-50 [@media(hover:hover)]:hover:bg-surface [@media(hover:hover)]:hover:text-error"
                         >
                           <Trash2 className="size-[18px]" strokeWidth={1.5} />
                         </button>
@@ -103,7 +110,7 @@ function CarritoPage() {
                           onDec={() => update.mutate({ id: item.id, cantidad: item.cantidad - 1 })}
                           onInc={() => update.mutate({ id: item.id, cantidad: item.cantidad + 1 })}
                         />
-                        <span className="text-lg font-medium num">{formatPrice(item.subtotal)}</span>
+                        <span className="font-mono text-lg font-medium num">{formatPrice(item.subtotal)}</span>
                       </div>
                     </div>
                   </li>
@@ -123,18 +130,24 @@ function CarritoPage() {
                 {saved > 0 && (
                   <div className="flex justify-between gap-4">
                     <dt className="text-muted">Te ahorras</dt>
-                    <dd className="num">−{formatPrice(saved)}</dd>
+                    <dd className="font-mono num">−{formatPrice(saved)}</dd>
                   </div>
                 )}
                 <div className="mt-2 flex items-end justify-between gap-4 border-t border-line pt-5">
                   <dt className="text-muted">Total</dt>
-                  <dd className="text-price-xl font-medium num">{formatPrice(cart?.precio_total)}</dd>
+                  <dd className="font-mono text-price-xl font-medium num">{formatPrice(cart?.precio_total)}</dd>
                 </div>
               </dl>
-              <p className="mt-2 text-sm text-muted">Precio final, con 2 años de garantía oficial.</p>
-              <button type="button" className={buttonClass("primary", "lg", "mt-7 w-full")}>
+              <p className="mt-2 text-sm text-muted">Precio final, con 2 años de garantía oficial</p>
+              <button type="button" disabled aria-describedby="pago-nota" className={buttonClass("primary", "lg", "mt-7 w-full")}>
                 Finalizar compra
               </button>
+              <p id="pago-nota" className="mt-3 text-center text-sm text-muted">
+                El pago online aún no está disponible.{" "}
+                <Link to="/ayuda" hash="compra" className="link text-ink">
+                  Más información
+                </Link>
+              </p>
               <Link to="/productos" search={SHOP_ALL} className="link mx-auto mt-5 block w-fit text-sm text-ink">
                 Seguir comprando
               </Link>

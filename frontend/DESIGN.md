@@ -1,5 +1,13 @@
 # TechUniverse — Dirección artística v4
 
+> **v5 (unslop, 2026-12-18).** Fondo de papel cálido (`bg #f6f3ed`, `surface #ebe6dc`, `card #fffdf9`),
+> misma tinta verde del logo y el amarillo solo en la etiqueta de descuento, ahora una etiqueta de
+> radio 4 en IBM Plex Mono. Precios, especificaciones y recuentos van en IBM Plex Mono (la etiqueta de
+> la estantería); la interfaz sigue en Mona Sans. Radio por tamaño: etiqueta 4, control y botón 10,
+> panel 12, ficha 16; los botones de icono siguen redondos. Titulares sin punto final, con una línea
+> secundaria debajo en `text-lead`; sin saludos como titular. Menú de la cabecera en minúscula.
+
+
 > **v4 (15-12-2026) sustituye a la v3 en paleta, tipografía, home y fotos.** Donde esta cabecera
 > contradiga a las secciones de abajo, manda esta cabecera.
 
@@ -15,12 +23,13 @@
   GSMArena), tablets de frente, portátiles abiertos de frente, teles de frente, cámaras de frente,
   auriculares en 3/4, juegos con la portada de frente (fotos de estudio de Coolblue). Archivos
   `public/products/of-<id>.webp`. Algunas son del modelo más cercano a la venta (p. ej. MacBook
-  Pro M5 por M3 Max, AirPods Pro 3 por Pro 2). Electrodomésticos y los productos fuera de las
-  secciones siguen con los recortes de la v3.
+  Pro M5 por M3 Max, AirPods Pro 3 por Pro 2). Los productos fuera de las
+  secciones siguen con los recortes de la v3. Electrodomésticos ya no se vende: el frontend oculta la
+  categoría y sus productos (`isRetiredCategory`) y sus fotos se han borrado.
 - **Home estilo tienda Apple**: cabecera "Tienda." con la frase en gris, accesos a cada sección
   con su producto, y una sección por categoría (Smartphones, Portátiles, Tablets, Audio,
   Televisores, Fotografía, Videojuegos, Accesorios), cada una con su protagonista en tarjeta
-  grande (con su ficha resumida) y una fila desplazable cuyas tarjetas igualan su alto; cierra una franja oscura de Ofertas con el número de rebajas y el descuento máximo. Electrodomésticos no tiene sección (sin fotos oficiales): su acceso lleva a la categoría. Las
+  grande (con su ficha resumida) y una fila desplazable cuyas tarjetas igualan su alto; cierra una franja oscura de Ofertas con el número de rebajas y el descuento máximo. Las
   secciones y sus productos están en `SHELVES` (`src/routes/index.tsx`).
 
 ---

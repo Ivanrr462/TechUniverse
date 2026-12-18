@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { categoryLabel } from "@/lib/product-media";
 import { createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
@@ -24,6 +25,7 @@ const ORDENES: { value: SortOption; label: string }[] = [
   { value: "novedad", label: "Novedades" },
   { value: "precio_asc", label: "Precio: menor a mayor" },
   { value: "precio_desc", label: "Precio: mayor a menor" },
+  { value: "descuento", label: "Mayor descuento" },
 ];
 
 export const Route = createFileRoute("/productos/")({
@@ -41,7 +43,7 @@ export const Route = createFileRoute("/productos/")({
       {
         name: "description",
         content:
-          "Todo el catálogo de TechUniverse: filtra por categoría, ordena por precio o novedad y mira el precio final de cada producto.",
+          "Todo el catálogo de TechUniverse: filtra por categoría, ordena por precio, novedad o descuento y mira el precio final de cada producto.",
       },
       { property: "og:title", content: "Catálogo de productos | TechUniverse" },
       {
@@ -66,9 +68,26 @@ function Catalogo() {
   const update = (patch: Partial<CatalogSearch>) =>
     navigate({ to: "/productos", search: { ...current, page: 1, ...patch } });
 
+  // La búsqueda se escribe en local y se lleva a la URL 250 ms después de la última tecla.
+  const [text, setText] = useState(buscar);
+  useEffect(() => setText(buscar), [buscar]);
+  useEffect(() => {
+    if (text === buscar) return;
+    const t = window.setTimeout(() => update({ buscar: text }), 250);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text]);
+
+  const results = useRef<HTMLDivElement>(null);
   const query = buscar.trim();
-  const title = query ? `Resultados para «${query}»` : categoria ? categoryLabel(categoria) : "Toda la tienda.";
-  const muted = query || categoria ? undefined : "Con el precio final a la vista.";
+  const title = query
+    ? categoria
+      ? `«${query}» en ${categoryLabel(categoria)}`
+      : `Resultados para «${query}»`
+    : categoria
+      ? categoryLabel(categoria)
+      : "Toda la tienda";
+  const muted = query || categoria ? undefined : "Por categoría, precio o novedad";
   const count = catalog.isLoading
     ? "Cargando productos…"
     : catalog.total === 1
@@ -78,42 +97,43 @@ function Catalogo() {
 
   return (
     <Layout>
-      <PageHead title={title} muted={muted} aside={<p>{count}</p>} />
+      <PageHead title={title} muted={muted} aside={<p>{count}</p>} animate={!query} />
 
       <div className="wrap">
-        <div className="flex flex-col gap-4 border-b border-line pb-6 lg:flex-row lg:items-center lg:justify-between">
-          <div
-            role="list"
+        <div className="flex flex-col gap-4 border-b border-line pb-6 xl:flex-row xl:items-center xl:justify-between">
+          <ul
             aria-label="Categorías"
-            className="-mx-[var(--gut)] flex gap-2 overflow-x-auto px-[var(--gut)] pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0"
+            className="-mx-[var(--gut)] flex gap-2 overflow-x-auto px-[var(--gut)] pb-1 [scrollbar-width:none] xl:mx-0 xl:px-0 xl:pb-0 xl:pr-10 xl:[mask-image:linear-gradient(to_right,#000_calc(100%-48px),transparent)]"
           >
-            <button type="button" role="listitem" className="chip" aria-current={categoria === "" ? "true" : undefined} onClick={() => update({ categoria: "" })}>
-              Todo
-            </button>
-            {categories.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                role="listitem"
-                className="chip"
-                aria-current={categoria === c.nombre ? "true" : undefined}
-                onClick={() => update({ categoria: categoria === c.nombre ? "" : c.nombre })}
-              >
-                {categoryLabel(c.nombre)}
+            <li className="shrink-0">
+              <button type="button" className="chip" aria-pressed={categoria === ""} onClick={() => update({ categoria: "" })}>
+                Todo
               </button>
+            </li>
+            {categories.map((c) => (
+              <li key={c.id} className="shrink-0">
+                <button
+                  type="button"
+                  className="chip"
+                  aria-pressed={categoria === c.nombre}
+                  onClick={() => update({ categoria: categoria === c.nombre ? "" : c.nombre })}
+                >
+                  {categoryLabel(c.nombre)}
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
 
-          <div className="flex gap-3 lg:shrink-0">
-            <label className="relative min-w-0 flex-1 lg:w-64 lg:flex-none">
+          <div className="flex gap-3 xl:shrink-0">
+            <label className="relative min-w-0 flex-1 xl:w-64 xl:flex-none">
               <span className="sr-only">Buscar en la tienda</span>
               <Search className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-muted" strokeWidth={1.5} aria-hidden="true" />
               <input
                 type="search"
-                value={buscar}
-                onChange={(e) => update({ buscar: e.target.value })}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
                 placeholder="Buscar"
-                className="field-input rounded-pill! pl-11"
+                className="field-input pl-11"
               />
             </label>
             <label className="w-[min(46%,210px)] shrink-0">
@@ -121,7 +141,7 @@ function Catalogo() {
               <select
                 value={orden}
                 onChange={(e) => update({ orden: e.target.value as SortOption })}
-                className="field-input rounded-pill!"
+                className="field-input"
               >
                 {ORDENES.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -133,7 +153,8 @@ function Catalogo() {
           </div>
         </div>
 
-        <div className="pb-6 pt-10">
+        <div ref={results} tabIndex={-1} className="pb-6 pt-10 outline-none">
+          <h2 className="sr-only">Productos</h2>
           {catalog.isLoading ? (
             <ProductGridSkeleton count={12} />
           ) : catalog.isError ? (
@@ -142,11 +163,31 @@ function Catalogo() {
             <EmptyState
               icon={<Search />}
               title="No hay resultados"
-              description={query ? `Nada coincide con «${query}». Prueba con otra palabra o quita el filtro de categoría.` : "Esta categoría no tiene productos a la venta ahora mismo."}
+              description={
+                query && categoria
+                  ? `Nada coincide con «${query}» en ${categoryLabel(categoria)}.`
+                  : query
+                    ? `Nada coincide con «${query}». Prueba con el modelo o la marca, por ejemplo «iPhone» o «Sony».`
+                    : "Esta categoría no tiene productos a la venta ahora mismo."
+              }
               action={
-                <button type="button" className={buttonClass("secondary")} onClick={() => update({ buscar: "", categoria: "" })}>
-                  Ver toda la tienda
-                </button>
+                query && categoria ? (
+                  // Conserva lo escrito y quita solo la categoría: lo más probable es que esté en otra.
+                  <button type="button" className={buttonClass("primary")} onClick={() => update({ categoria: "" })}>
+                    Buscar «{query}» en toda la tienda
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className={buttonClass("secondary")}
+                    onClick={() => {
+                      setText("");
+                      update({ buscar: "", categoria: "" });
+                    }}
+                  >
+                    Ver toda la tienda
+                  </button>
+                )
               }
             />
           ) : (
@@ -161,10 +202,9 @@ function Catalogo() {
                 totalPages={catalog.totalPages}
                 onChange={(p) => {
                   navigate({ to: "/productos", search: { ...current, page: p } });
-                  if (typeof window !== "undefined") {
-                    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-                    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-                  }
+                  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+                  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+                  results.current?.focus({ preventScroll: true });
                 }}
               />
             </>
